@@ -397,7 +397,7 @@ export default function Contact() {
               <div className="space-y-2">
                 {[
                   { type: "General Enquiries", time: "2–3 business days" },
-                  { type: "Partnership Requests", time: "3–5 business days" },
+                  { type: "Partnership Requests", time: "1–3 business days" },
                   { type: "Media & Press", time: "24–48 hours" },
                   { type: "Urgent Field Issues", time: "Same day" },
                 ].map((r) => (

@@ -142,22 +142,6 @@ export default function Footer() {
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
               <span>Active Operations · Somalia</span>
             </div>
-
-            <div className="flex items-center gap-5">
-              {[
-                { label: "About", href: "/about" },
-                { label: "News", href: "/news" },
-                { label: "Contact", href: "/contact" },
-              ].map((l) => (
-                <Link
-                  key={l.label}
-                  href={l.href}
-                  className="text-gray-400 hover:text-[#09145c] text-[11px] font-semibold tracking-wide uppercase transition-colors duration-150"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
       </div>
