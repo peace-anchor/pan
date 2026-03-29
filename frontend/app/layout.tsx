@@ -31,7 +31,12 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Wrapping children here ensures that every page (news, admin, home) 
+          and every component (Header, News, Footer) can access the News state.
+        */}
+        <NewsProvider>
           {children}
+        </NewsProvider>
       </body>
     </html>
   );

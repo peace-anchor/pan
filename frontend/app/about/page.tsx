@@ -1,3 +1,5 @@
+"use client"
+
 import About from "@/components/frontpage/About";
 import Header from "@/components/frontpage/Header";
 import Footer from "@/components/frontpage/Footer";
