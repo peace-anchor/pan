@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-/* ─── Types ─── */
 export type MediaType = "image" | "youtube" | "none";
 
 export interface NewsPost {
