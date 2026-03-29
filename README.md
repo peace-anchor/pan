@@ -19,6 +19,7 @@ pan
    │  │  └─ login
    │  ├─ about
    │  │  └─ page.tsx
+   │  ├─ aid
    │  ├─ contact
    │  │  └─ page.tsx
    │  ├─ globals.css
@@ -28,13 +29,17 @@ pan
    │  └─ page.tsx
    ├─ components
    │  ├─ admin
+   │  │  └─ AdminNewsManager.tsx
    │  └─ frontpage
    │     ├─ About.tsx
+   │     ├─ Body.tsx
    │     ├─ Contact.tsx
    │     ├─ Footer.tsx
    │     ├─ Header.tsx
    │     ├─ Hero.tsx
    │     └─ News.tsx
+   ├─ context
+   │  └─ NewsContext.tsx
    ├─ eslint.config.mjs
    ├─ next-env.d.ts
    ├─ next.config.ts
