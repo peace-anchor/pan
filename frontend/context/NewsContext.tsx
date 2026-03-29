@@ -10,7 +10,7 @@ export interface NewsPost {
   body: string;
   category: string;
   mediaType: MediaType;
-  mediaUrl: string;       // image URL (uploaded) or YouTube 
+  mediaUrl: string;       // image URL (uploaded) or 
   imageBase64?: string;   // base64 of locally uploaded image
   publishedAt: string;    // ISO string
   updatedAt: string;      // ISO string
