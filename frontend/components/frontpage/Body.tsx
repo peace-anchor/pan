@@ -320,7 +320,7 @@ export default function Body() {
                 and to stay when others cannot.
               </p>
               <div className="flex items-center gap-3">
-                <div className="w-8 h-[1.5px] bg-white/30" />
+                <div id="where we work" className="w-8 h-[1.5px] bg-white/30" />
                 <span className="text-white/45 text-[10px] font-black tracking-[0.28em] uppercase">
                   Peace Anchor Network Field Operating Principle
                 </span>
