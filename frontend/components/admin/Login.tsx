@@ -1,415 +1,170 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import Image from "next/image";
 
-type Step = "email" | "otp";
+export default function Login() {
+  const { login } = useAuth();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPass, setShowPass] = useState(false);
 
-export default function LoginPage() {
-  const router = useRouter();
-  const { requestOtp, verifyOtp, user, isLoading } = useAuth();
-
-  const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-  const [status, setStatus] = useState<{ type: "error" | "info" | "success"; message: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [resendCountdown, setResendCountdown] = useState(0);
-
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  /* Redirect if already logged in */
-  useEffect(() => {
-    if (!isLoading && user) router.replace("/dashboard");
-  }, [user, isLoading, router]);
-
-  /* Resend countdown */
-  useEffect(() => {
-    if (resendCountdown <= 0) return;
-    const t = setTimeout(() => setResendCountdown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendCountdown]);
-
-  /* ── Step 1: Request OTP ── */
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setBusy(true);
-    setStatus(null);
-    const result = await requestOtp(email);
-    setBusy(false);
-    if (result.success) {
-      setStep("otp");
-      setStatus({ type: "info", message: result.message });
-      setResendCountdown(60);
-      setTimeout(() => otpRefs.current[0]?.focus(), 100);
-    } else {
-      setStatus({ type: "error", message: result.message });
+    setError("");
+    setLoading(true);
+    // slight delay for UX feel
+    await new Promise(r => setTimeout(r, 600));
+    const ok = login(username.trim(), password);
+    if (!ok) {
+      setError("Invalid credentials. Please try again.");
     }
+    setLoading(false);
   };
-
-  /* ── Step 2: Verify OTP ── */
-  const handleOtpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = otp.join("");
-    if (code.length < 6) return;
-    setBusy(true);
-    setStatus(null);
-    const result = await verifyOtp(email, code);
-    setBusy(false);
-    if (result.success) {
-      setStatus({ type: "success", message: "Verified! Redirecting to dashboard..." });
-      setTimeout(() => router.replace("/dashboard"), 800);
-    } else {
-      setStatus({ type: "error", message: result.message });
-      setOtp(["", "", "", "", "", ""]);
-      setTimeout(() => otpRefs.current[0]?.focus(), 50);
-    }
-  };
-
-  /* OTP input handler */
-  const handleOtpChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    const next = [...otp];
-    next[index] = value.slice(-1);
-    setOtp(next);
-    if (value && index < 5) otpRefs.current[index + 1]?.focus();
-    // Auto-submit when all filled
-    if (value && index === 5 && next.every((d) => d)) {
-      setTimeout(async () => {
-        const code = next.join("");
-        setBusy(true);
-        setStatus(null);
-        const result = await verifyOtp(email, code);
-        setBusy(false);
-        if (result.success) {
-          setStatus({ type: "success", message: "Verified! Redirecting..." });
-          setTimeout(() => router.replace("/dashboard"), 700);
-        } else {
-          setStatus({ type: "error", message: result.message });
-          setOtp(["", "", "", "", "", ""]);
-          setTimeout(() => otpRefs.current[0]?.focus(), 50);
-        }
-      }, 100);
-    }
-  };
-
-  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowLeft" && index > 0) otpRefs.current[index - 1]?.focus();
-    if (e.key === "ArrowRight" && index < 5) otpRefs.current[index + 1]?.focus();
-  };
-
-  /* OTP paste handler */
-  const handleOtpPaste = (e: React.ClipboardEvent) => {
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (pasted.length === 6) {
-      setOtp(pasted.split(""));
-      otpRefs.current[5]?.focus();
-    }
-  };
-
-  const handleResend = async () => {
-    if (resendCountdown > 0) return;
-    setBusy(true);
-    setStatus(null);
-    const result = await requestOtp(email);
-    setBusy(false);
-    setStatus({ type: result.success ? "info" : "error", message: result.message });
-    if (result.success) {
-      setResendCountdown(60);
-      setOtp(["", "", "", "", "", ""]);
-      setTimeout(() => otpRefs.current[0]?.focus(), 50);
-    }
-  };
-
-  if (isLoading) return null;
 
   return (
-    <div className="min-h-screen bg-white flex">
-
-      {/* ── LEFT PANEL — branding ── */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] flex-col bg-[#09145c] relative overflow-hidden flex-shrink-0">
-        {/* Grid texture */}
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(90deg,white 0,white 1px,transparent 1px,transparent 56px)," +
-              "repeating-linear-gradient(0deg,white 0,white 1px,transparent 1px,transparent 56px)",
-          }}
-        />
-        {/* Geometric accent */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/[0.04] rounded-bl-full" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/[0.03] rounded-tr-full" />
-
-        <div className="relative z-10 flex flex-col h-full px-12 py-14">
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-auto">
-            <div className="relative w-11 h-11 bg-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-              <Image src="/pann.PNG" alt="PAN" fill className="object-contain p-1" />
-            </div>
-            <div>
-              <p className="text-white font-black text-[13px] tracking-[0.12em] uppercase leading-tight"
-                style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif" }}>
-                Peace Anchor Network
-              </p>
-              <p className="text-white/40 text-[9px] tracking-[0.3em] uppercase font-semibold">
-                Admin Portal
-              </p>
-            </div>
-          </div>
-
-          {/* Main text */}
-          <div className="my-auto">
-            <div className="w-8 h-[2px] bg-white/30 mb-6" />
-            <h1
-              className="text-white text-3xl xl:text-4xl font-extrabold leading-[1.15] mb-5"
-              style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-            >
-              Content Management Portal
-            </h1>
-            <p className="text-white/55 text-[14px] leading-[1.8] max-w-xs">
-              Securely manage news stories, field updates, and programme communications
-              for Peace Anchor Network's public website.
-            </p>
-          </div>
-
-          {/* Bottom principles */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-            {["Secure Access", "OTP Verification", "Authorised Personnel Only"].map((p) => (
-              <div key={p} className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-white/30" />
-                <span className="text-white/35 text-[10px] font-bold tracking-[0.15em] uppercase">{p}</span>
-              </div>
-            ))}
-          </div>
+    <div className="min-h-screen bg-[#09145c] flex flex-col">
+      {/* top bar */}
+      <div className="border-b border-white/10 px-8 py-4 flex items-center gap-3">
+        <div className="relative w-8 h-8 flex-shrink-0">
+          <Image src="/pann.PNG" alt="PAN" fill className="object-contain" />
+        </div>
+        <div>
+          <p className="text-white text-[11px] font-black tracking-[0.2em] uppercase leading-tight">
+            Peace Anchor Network
+          </p>
+          <p className="text-white/40 text-[9px] tracking-[0.28em] uppercase">
+            Content Management System
+          </p>
         </div>
       </div>
 
-      {/* ── RIGHT PANEL — form ── */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 py-14">
-
-        {/* Mobile logo */}
-        <div className="lg:hidden flex items-center gap-3 mb-10">
-          <div className="relative w-10 h-10">
-            <Image src="/pann.PNG" alt="PAN" fill className="object-contain" />
+      {/* main */}
+      <div className="flex-1 flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-sm">
+          {/* label */}
+          <div className="mb-10">
+            <p className="text-[#c8922a] text-[10px] font-black tracking-[0.38em] uppercase mb-2">
+              Admin Portal
+            </p>
+            <h1
+              className="text-white text-3xl font-extrabold leading-tight"
+              style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+            >
+              Sign in to your<br />dashboard
+            </h1>
+            <p className="text-white/40 text-[13px] mt-3">
+              Manage news posts and field updates.
+            </p>
           </div>
-          <div>
-            <p className="text-[#09145c] font-black text-[12px] tracking-[0.1em] uppercase">Peace Anchor Network</p>
-            <p className="text-gray-400 text-[9px] tracking-[0.25em] uppercase">Admin Portal</p>
-          </div>
-        </div>
 
-        <div className="w-full max-w-[400px]">
+          {/* form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* username */}
+            <div>
+              <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-2">
+                Username
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <svg className="w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={e => setUsername(e.target.value)}
+                  placeholder="admin"
+                  autoComplete="username"
+                  required
+                  className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20 text-[13px] pl-10 pr-4 py-3.5 focus:outline-none focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a] transition-colors"
+                />
+              </div>
+            </div>
 
-          {/* Step indicator */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className={`flex items-center justify-center w-7 h-7 text-[11px] font-black transition-colors duration-300 ${step === "email" ? "bg-[#09145c] text-white" : "bg-green-600 text-white"}`}>
-              {step === "otp" ? (
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            {/* password */}
+            <div>
+              <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-2">
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <svg className="w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <input
+                  type={showPass ? "text" : "password"}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  required
+                  className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20 text-[13px] pl-10 pr-12 py-3.5 focus:outline-none focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(v => !v)}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-white/30 hover:text-white/60 transition-colors"
+                >
+                  {showPass ? (
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                  ) : (
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* error */}
+            {error && (
+              <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 px-4 py-3">
+                <svg className="w-3.5 h-3.5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-              ) : "1"}
-            </div>
-            <div className={`flex-1 h-[2px] transition-colors duration-500 ${step === "otp" ? "bg-[#09145c]" : "bg-gray-200"}`} />
-            <div className={`flex items-center justify-center w-7 h-7 text-[11px] font-black transition-colors duration-300 ${step === "otp" ? "bg-[#09145c] text-white" : "bg-gray-200 text-gray-400"}`}>
-              2
-            </div>
-          </div>
-
-          {/* ── EMAIL STEP ── */}
-          {step === "email" && (
-            <div>
-              <div className="mb-8">
-                <p className="text-[10px] font-black tracking-[0.38em] uppercase text-[#09145c] mb-1">Step 1 of 2</p>
-                <h2
-                  className="text-[#09145c] text-2xl font-extrabold leading-tight mb-2"
-                  style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-                >
-                  Enter your email
-                </h2>
-                <p className="text-gray-500 text-[13px] leading-relaxed">
-                  Enter your authorised admin email address to receive a one-time password.
-                </p>
+                <p className="text-red-400 text-[11px] font-semibold">{error}</p>
               </div>
+            )}
 
-              {status && (
-                <div className={`flex items-start gap-3 px-4 py-3 mb-5 border ${
-                  status.type === "error"
-                    ? "bg-red-50 border-red-200 text-red-700"
-                    : "bg-blue-50 border-blue-200 text-blue-700"
-                }`}>
-                  <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            {/* submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#c8922a] text-white text-[12px] font-black uppercase tracking-[0.2em] py-4 hover:bg-[#b07d24] transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  <p className="text-[12px] leading-relaxed">{status.message}</p>
-                </div>
-              )}
+                  Authenticating...
+                </>
+              ) : "Sign In"}
+            </button>
+          </form>
 
-              <form onSubmit={handleEmailSubmit} noValidate>
-                <div className="mb-5">
-                  <label className="block text-[10px] font-black tracking-[0.22em] uppercase text-gray-500 mb-1.5">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@peaceanchor.org"
-                    required
-                    autoFocus
-                    className="w-full border border-gray-200 px-4 py-3 text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#09145c] focus:ring-1 focus:ring-[#09145c] transition-colors bg-white"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={busy || !email.trim()}
-                  className="w-full flex items-center justify-center gap-2 bg-[#09145c] text-white text-[12px] font-black uppercase tracking-[0.16em] py-3.5 hover:bg-[#0d1e85] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
-                >
-                  {busy ? (
-                    <>
-                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Sending OTP...
-                    </>
-                  ) : (
-                    <>
-                      Request One-Time Password
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <p className="text-gray-400 text-[11px] text-center mt-6 leading-relaxed">
-                Access is restricted to authorised Peace Anchor Network personnel only.
-              </p>
-            </div>
-          )}
-
-          {/* ── OTP STEP ── */}
-          {step === "otp" && (
-            <div>
-              <div className="mb-8">
-                <p className="text-[10px] font-black tracking-[0.38em] uppercase text-[#09145c] mb-1">Step 2 of 2</p>
-                <h2
-                  className="text-[#09145c] text-2xl font-extrabold leading-tight mb-2"
-                  style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-                >
-                  Enter your OTP
-                </h2>
-                <p className="text-gray-500 text-[13px] leading-relaxed">
-                  A 6-digit code was sent to{" "}
-                  <span className="font-bold text-[#09145c]">{email}</span>
-                  . Enter it below to continue.
-                </p>
-              </div>
-
-              {status && (
-                <div className={`flex items-start gap-3 px-4 py-3 mb-5 border ${
-                  status.type === "error"
-                    ? "bg-red-50 border-red-200 text-red-700"
-                    : status.type === "success"
-                    ? "bg-green-50 border-green-200 text-green-700"
-                    : "bg-blue-50 border-blue-200 text-blue-700"
-                }`}>
-                  <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    {status.type === "success"
-                      ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    }
-                  </svg>
-                  <p className="text-[12px] leading-relaxed">{status.message}</p>
-                </div>
-              )}
-
-              <form onSubmit={handleOtpSubmit} noValidate>
-                {/* 6-box OTP input */}
-                <div className="mb-6">
-                  <label className="block text-[10px] font-black tracking-[0.22em] uppercase text-gray-500 mb-3">
-                    One-Time Password
-                  </label>
-                  <div className="flex gap-2.5" onPaste={handleOtpPaste}>
-                    {otp.map((digit, i) => (
-                      <input
-                        key={i}
-                        ref={(el) => { otpRefs.current[i] = el; }}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleOtpChange(i, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                        className={`flex-1 h-14 text-center text-xl font-black text-[#09145c] border transition-all duration-150 focus:outline-none focus:border-[#09145c] focus:ring-2 focus:ring-[#09145c]/20 bg-white ${
-                          digit ? "border-[#09145c] bg-[#09145c]/[0.03]" : "border-gray-200"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-gray-400 text-[10px] mt-2">You can also paste the code directly.</p>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={busy || otp.join("").length < 6}
-                  className="w-full flex items-center justify-center gap-2 bg-[#09145c] text-white text-[12px] font-black uppercase tracking-[0.16em] py-3.5 hover:bg-[#0d1e85] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
-                >
-                  {busy ? (
-                    <>
-                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Verifying...
-                    </>
-                  ) : (
-                    <>
-                      Verify & Sign In
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Resend + back */}
-              <div className="flex items-center justify-between mt-5">
-                <button
-                  onClick={() => { setStep("email"); setStatus(null); setOtp(["", "", "", "", "", ""]); }}
-                  className="text-[11px] font-bold text-gray-400 hover:text-[#09145c] transition-colors uppercase tracking-wide"
-                >
-                  ← Change email
-                </button>
-                <button
-                  onClick={handleResend}
-                  disabled={resendCountdown > 0 || busy}
-                  className="text-[11px] font-bold text-[#09145c] hover:underline underline-offset-2 transition-colors disabled:text-gray-300 disabled:cursor-not-allowed"
-                >
-                  {resendCountdown > 0 ? `Resend in ${resendCountdown}s` : "Resend OTP"}
-                </button>
-              </div>
-
-              {/* Dev hint */}
-              <div className="mt-6 bg-amber-50 border border-amber-200 px-4 py-3">
-                <p className="text-amber-700 text-[10px] font-bold uppercase tracking-[0.18em] mb-1">Development Mode</p>
-                <p className="text-amber-600 text-[11px]">
-                  The OTP is printed to the browser console. Remove this notice in production.
-                </p>
-              </div>
-            </div>
-          )}
+          {/* hint */}
+          <p className="text-white/20 text-[10px] text-center mt-8 tracking-wide">
+            Restricted access — Peace Anchor Network staff only
+          </p>
         </div>
+      </div>
+
+      {/* footer */}
+      <div className="border-t border-white/10 px-8 py-4">
+        <p className="text-white/20 text-[10px] tracking-[0.2em] uppercase text-center">
+          © {new Date().getFullYear()} Peace Anchor Network · Somalia
+        </p>
       </div>
     </div>
   );

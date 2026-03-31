@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-
+import Image from "next/image";
 
 const TICKER_ITEMS = [
   "3.8 million people internally displaced across Somalia",
@@ -70,23 +70,6 @@ const PRIORITY_STYLE: Record<string, string> = {
   Critical: "bg-red-50 border border-red-200 text-red-700",
   High: "bg-amber-50 border border-amber-200 text-amber-700",
   Medium: "bg-gray-100 border border-gray-200 text-gray-600",
-};
-
-const MAP_DOTS = [
-  { cx: 175, cy: 90, p: "Critical" }, { cx: 140, cy: 140, p: "Critical" },
-  { cx: 155, cy: 195, p: "High" }, { cx: 185, cy: 165, p: "High" },
-  { cx: 200, cy: 220, p: "Medium" }, { cx: 165, cy: 255, p: "Critical" },
-  { cx: 135, cy: 290, p: "Critical" }, { cx: 215, cy: 120, p: "High" },
-  { cx: 240, cy: 90, p: "Medium" }, { cx: 250, cy: 140, p: "Medium" },
-  { cx: 120, cy: 230, p: "High" }, { cx: 155, cy: 320, p: "High" },
-  { cx: 190, cy: 300, p: "High" }, { cx: 145, cy: 60, p: "Medium" },
-  { cx: 100, cy: 175, p: "Medium" },
-];
-
-const DOT_COLORS: Record<string, string> = {
-  Critical: "#ef4444",
-  High: "#f59e0b",
-  Medium: "#6b7280",
 };
 
 function SituationTicker() {
@@ -170,8 +153,6 @@ export default function Body() {
 
   return (
     <div className="w-full bg-white">
-
-      {/* ── ACT 1: TICKER ── */}
       <SituationTicker />
 
       {/* ── ACT 2: GROUND REALITIES ── */}
@@ -192,7 +173,6 @@ export default function Body() {
             </div>
           </FadeIn>
 
-          {/* Tab nav */}
           <div className="flex border-t border-gray-200 overflow-x-auto scrollbar-hide">
             {REALITIES.map((r) => (
               <button
@@ -210,11 +190,8 @@ export default function Body() {
           </div>
         </div>
 
-        {/* Panel */}
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
           <div className="grid lg:grid-cols-[1fr_380px]">
-
-            {/* Story */}
             <div className="py-12 lg:pr-14 lg:border-r border-gray-200">
               <div className="flex items-center gap-2 mb-6">
                 <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -223,21 +200,12 @@ export default function Body() {
                 </svg>
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.22em]">{current.location}</span>
               </div>
-
-              <h3
-                className="text-[#09145c] text-2xl sm:text-[1.65rem] font-extrabold leading-[1.2] mb-7"
-                style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-              >
+              <h3 className="text-[#09145c] text-2xl sm:text-[1.65rem] font-extrabold leading-[1.2] mb-7" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
                 {current.headline}
               </h3>
-
-              <p
-                className="text-gray-600 text-[15px] leading-[1.95] mb-8"
-                style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-              >
+              <p className="text-gray-600 text-[15px] leading-[1.95] mb-8" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
                 {current.body}
               </p>
-
               <div className="flex items-center gap-3">
                 {REALITIES.map((r) => (
                   <button
@@ -249,37 +217,23 @@ export default function Body() {
               </div>
             </div>
 
-            {/* Stat + CTA */}
             <div className="py-12 lg:pl-14 flex flex-col justify-between gap-8">
               <div className="border border-gray-200 bg-gray-50 p-7">
                 <p className="text-[9px] font-black tracking-[0.3em] uppercase text-gray-400 mb-3">Field Data</p>
-                <p
-                  className="text-[#09145c] font-black leading-none mb-3"
-                  style={{
-                    fontFamily: "'Source Serif 4', Georgia, serif",
-                    fontSize: "clamp(3rem, 7vw, 5rem)",
-                  }}
-                >
+                <p className="text-[#09145c] font-black leading-none mb-3" style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: "clamp(3rem, 7vw, 5rem)" }}>
                   {current.figure}
                 </p>
                 <p className="text-gray-600 text-[13px] leading-[1.7] border-t border-gray-200 pt-3">
                   {current.figureLabel}
                 </p>
               </div>
-
               <div>
                 <div className="mb-5">
-                  <span
-                    className="text-[#09145c]/8 font-black leading-none select-none"
-                    style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: "5rem" }}
-                  >
+                  <span className="text-[#09145c]/8 font-black leading-none select-none" style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: "5rem" }}>
                     {current.accent}
                   </span>
                 </div>
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-2 border border-[#09145c] text-[#09145c] text-[11px] font-black uppercase tracking-[0.14em] px-5 py-2.5 hover:bg-[#09145c] hover:text-white transition-colors duration-150"
-                >
+                <Link href="/about" className="inline-flex items-center gap-2 border border-[#09145c] text-[#09145c] text-[11px] font-black uppercase tracking-[0.14em] px-5 py-2.5 hover:bg-[#09145c] hover:text-white transition-colors duration-150">
                   How PAN Responds
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -293,37 +247,20 @@ export default function Body() {
 
       {/* ── ACT 3: EDITORIAL PULL QUOTE ── */}
       <div className="bg-[#09145c] relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(90deg,white 0,white 1px,transparent 1px,transparent 72px)," +
-              "repeating-linear-gradient(0deg,white 0,white 1px,transparent 1px,transparent 72px)",
-          }}
-        />
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(90deg,white 0,white 1px,transparent 1px,transparent 72px), repeating-linear-gradient(0deg,white 0,white 1px,transparent 1px,transparent 72px)" }} />
         <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-16">
           <div className="grid lg:grid-cols-[60px_1fr] gap-8 items-start">
-            <div
-              className="text-white/10 font-black leading-none select-none hidden lg:block"
-              style={{ fontSize: "9rem", fontFamily: "'Source Serif 4', Georgia, serif", lineHeight: "0.8" }}
-            >
-              "
-            </div>
+            <div className="text-white/10 font-black leading-none select-none hidden lg:block" style={{ fontSize: "9rem", fontFamily: "'Source Serif 4', Georgia, serif", lineHeight: "0.8" }}>"</div>
             <div>
-              <p
-                className="text-white text-xl sm:text-2xl lg:text-[1.65rem] font-semibold leading-[1.65] mb-6 max-w-3xl"
-                style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-              >
+              <p className="text-white text-xl sm:text-2xl lg:text-[1.65rem] font-semibold leading-[1.65] mb-6 max-w-3xl" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
                 The communities that need help most are precisely the ones that humanitarian
                 systems are worst at reaching. Geography, insecurity, and broken trust conspire
                 to keep the most vulnerable invisible. PAN exists to make them visible
                 and to stay when others cannot.
               </p>
-              <div className="flex items-center gap-3">
-                <div id="where we work" className="w-8 h-[1.5px] bg-white/30" />
-                <span className="text-white/45 text-[10px] font-black tracking-[0.28em] uppercase">
-                  Peace Anchor Network Field Operating Principle
-                </span>
+              <div id="where we work" className="flex items-center gap-3">
+                <div className="w-8 h-[1.5px] bg-white/30" />
+                <span className="text-white/45 text-[10px] font-black tracking-[0.28em] uppercase">Peace Anchor Network Field Operating Principle</span>
               </div>
             </div>
           </div>
@@ -333,129 +270,59 @@ export default function Body() {
       {/* ── ACT 4: WHERE WE WORK ── */}
       <div className="border-b border-gray-200 bg-white">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-16">
-
           <FadeIn>
             <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10">
               <div className="flex items-start gap-4">
                 <div className="w-1 h-14 bg-[#09145c] flex-shrink-0" />
                 <div>
                   <p className="text-[10px] font-black tracking-[0.42em] uppercase text-[#09145c] mb-1">Geographic Coverage</p>
-                  <h2
-                    className="text-[#09145c] text-2xl md:text-[1.9rem] font-extrabold leading-tight"
-                    style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-                  >
-                    Where We Work
-                  </h2>
-                  <p className="text-gray-500 text-[13px] mt-2">
-                    PAN maintains operational presence across{" "}
-                    <strong className="text-[#09145c]">15+ regions</strong>, with priority given to areas facing active conflict or classified as hard-to-reach.
-                  </p>
+                  <h2 className="text-[#09145c] text-2xl md:text-[1.9rem] font-extrabold leading-tight" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>Where We Work</h2>
+                  <p className="text-gray-500 text-[13px] mt-2">PAN maintains operational presence across <strong className="text-[#09145c]">15+ regions</strong>.</p>
                 </div>
-              </div>
-              {/* Legend */}
-              <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-                {["Critical", "High", "Medium"].map((p) => (
-                  <span key={p} className={`text-[8px] font-black tracking-[0.18em] uppercase px-2 py-0.5 ${PRIORITY_STYLE[p]}`}>
-                    {p}
-                  </span>
-                ))}
-                <span className="text-[10px] text-gray-400 ml-1">Priority</span>
               </div>
             </div>
           </FadeIn>
 
-          {/* Zone filter chips */}
-          <div className="flex flex-wrap gap-2 mb-8">
-            {zones.map((z) => (
-              <button
-                key={z}
-                onClick={() => setActiveZone(z)}
-                className={`px-4 py-2 text-[10px] font-black uppercase tracking-[0.16em] border transition-all duration-150 ${
-                  activeZone === z
-                    ? "bg-[#09145c] text-white border-[#09145c]"
-                    : "bg-white text-gray-500 border-gray-200 hover:border-[#09145c]/40 hover:text-[#09145c]"
-                }`}
-              >
-                {z}
-              </button>
-            ))}
-          </div>
-
-          {/* Map + region list */}
           <div className="grid lg:grid-cols-[1fr_340px] gap-8">
-
-            {/* Stylised map frame */}
-            <div className="border border-gray-200 bg-gray-50 relative overflow-hidden" style={{ minHeight: "380px" }}>
-              <div
-                className="absolute inset-0 opacity-[0.5]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 40px)," +
-                    "repeating-linear-gradient(0deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 40px)",
-                }}
-              />
-              <svg viewBox="0 0 340 420" className="absolute inset-0 w-full h-full" fill="none">
-                {/* Somalia silhouette */}
-                <path
-                  d="M120,40 L160,30 L200,35 L230,50 L250,80 L265,120 L270,160 L275,200 L278,240 L270,280 L260,310 L240,340 L210,360 L180,370 L155,365 L130,350 L110,330 L95,300 L85,270 L80,240 L82,210 L78,180 L75,150 L80,120 L90,90 L105,65 Z"
-                  fill="#09145c" fillOpacity="0.06" stroke="#09145c" strokeOpacity="0.18" strokeWidth="1.5"
+            {/* Optimized Image Frame */}
+            <div className="border border-gray-200 bg-gray-50 relative overflow-hidden flex items-center justify-center p-4 md:p-8" style={{ height: "450px" }}>
+               {/* Background grid */}
+               <div className="absolute inset-0 opacity-[0.4] z-0" style={{ backgroundImage: "repeating-linear-gradient(90deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 40px), repeating-linear-gradient(0deg,#e5e7eb 0,#e5e7eb 1px,transparent 1px,transparent 40px)" }} />
+               
+               <div className="relative z-10 w-full h-full flex items-center justify-center">
+                <Image 
+                  src="/regions.png" 
+                  alt="PAN Somalia Regional Map"
+                  width={800} 
+                  height={800}
+                  // Added sizes for performance and style for fit
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
+                  style={{ width: 'auto', height: '100%', maxWidth: '100%' }}
+                  className="object-contain drop-shadow-xl"
+                  priority
                 />
-                <path
-                  d="M270,160 L295,150 L320,130 L310,155 L290,170 L275,175 Z"
-                  fill="#09145c" fillOpacity="0.06" stroke="#09145c" strokeOpacity="0.18" strokeWidth="1.5"
-                />
-                {MAP_DOTS.map((dot, i) => (
-                  <g key={i}>
-                    <circle cx={dot.cx} cy={dot.cy} r={8} fill={DOT_COLORS[dot.p]} fillOpacity="0.12" />
-                    <circle cx={dot.cx} cy={dot.cy} r={4} fill={DOT_COLORS[dot.p]} fillOpacity="0.65" />
-                  </g>
-                ))}
-                <text x="178" y="210" textAnchor="middle" fill="#09145c" fillOpacity="0.1"
-                  fontSize="20" fontWeight="900" fontFamily="Georgia,serif" letterSpacing="4">
-                  SOMALIA
-                </text>
-              </svg>
-              <div className="absolute bottom-4 left-4 bg-white border border-gray-200 px-3 py-2">
+              </div>
+              <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm border border-gray-100 px-3 py-2 z-20">
                 <p className="text-[9px] font-black tracking-[0.22em] uppercase text-[#09145c]">PAN Operational Zones</p>
-                <p className="text-[9px] text-gray-400 mt-0.5">Representative coverage map</p>
               </div>
             </div>
 
-            {/* Region chips */}
-            <div className="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
+            <div className="flex flex-col gap-2 max-h-[450px] overflow-y-auto pr-1">
               {filteredRegions.map((r) => (
-                <div
-                  key={r.name}
-                  className="border border-gray-200 bg-white px-4 py-3 hover:border-[#09145c]/30 hover:bg-gray-50 transition-colors duration-150 flex items-start justify-between gap-3"
-                >
+                <div key={r.name} className="border border-gray-100 bg-white px-4 py-3 hover:bg-gray-50 flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.08em]">{r.name}</p>
-                      <span className="text-[10px] text-gray-400">· {r.zone}</span>
-                    </div>
+                    <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.08em]">{r.name}</p>
                     <p className="text-gray-500 text-[11px]">{r.note}</p>
                   </div>
-                  <span className={`text-[8px] font-black tracking-[0.15em] uppercase px-2 py-0.5 flex-shrink-0 mt-0.5 ${PRIORITY_STYLE[r.priority]}`}>
-                    {r.priority}
-                  </span>
+                  <span className={`text-[8px] font-black tracking-[0.15em] uppercase px-2 py-0.5 flex-shrink-0 ${PRIORITY_STYLE[r.priority]}`}>{r.priority}</span>
                 </div>
               ))}
             </div>
           </div>
-
-          <div className="mt-8 flex items-start gap-3 border-t border-gray-100 pt-6">
-            <svg className="w-4 h-4 text-[#09145c]/40 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p className="text-gray-400 text-[11px] leading-relaxed">
-              Priority classification reflects protection risk levels, access constraints, and displacement concentration.
-              PAN continuously revises its operational footprint in response to evolving field conditions.
-            </p>
-          </div>
         </div>
       </div>
 
-      {/* ── ACT 5: STAY INFORMED CTA ── */}
+      {/* ── ACT 5: CTA ── */}
       <div className="border-b border-gray-200 bg-gray-50">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-12">
           <div className="grid lg:grid-cols-2 gap-10 items-center">
@@ -464,52 +331,19 @@ export default function Body() {
                 <div className="w-1 h-14 bg-[#09145c] flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[10px] font-black tracking-[0.42em] uppercase text-[#09145c] mb-1">Stay Informed</p>
-                  <h3
-                    className="text-[#09145c] text-xl md:text-2xl font-extrabold leading-tight mb-3"
-                    style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-                  >
-                    Follow the situation on the ground
-                  </h3>
-                  <p className="text-gray-500 text-[13px] leading-relaxed max-w-md">
-                    PAN publishes field updates, situation reports, and programme dispatches
-                    directly from Somalia. No filter. No delay. Just ground truth.
-                  </p>
+                  <h3 className="text-[#09145c] text-xl md:text-2xl font-extrabold leading-tight mb-3" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>Follow the situation on the ground</h3>
                 </div>
               </div>
             </FadeIn>
-
-            <FadeIn delay={150}>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Link
-                  href="/news"
-                  className="flex-1 flex items-center justify-between bg-[#09145c] text-white px-5 py-4 group hover:bg-[#0d1e85] transition-colors duration-150"
-                >
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em]">Field Updates</p>
-                    <p className="text-white/50 text-[10px] mt-0.5">Latest from our teams</p>
-                  </div>
-                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-                <Link
-                  href="/contact"
-                  className="flex-1 flex items-center justify-between border border-[#09145c] text-[#09145c] px-5 py-4 group hover:bg-[#09145c] hover:text-white transition-colors duration-150"
-                >
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em]">Partner With Us</p>
-                    <p className="text-[#09145c]/50 text-[10px] mt-0.5 group-hover:text-white/50">Work alongside PAN</p>
-                  </div>
-                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            </FadeIn>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/news" className="flex-1 flex items-center justify-between bg-[#09145c] text-white px-5 py-4 hover:bg-[#0d1e85]">
+                <span className="text-[11px] font-black uppercase tracking-[0.14em]">Field Updates</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-
     </div>
   );
 }

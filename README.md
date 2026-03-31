@@ -14,24 +14,29 @@ pan
    ├─ CLAUDE.md
    ├─ README.md
    ├─ app
-   │  ├─ (admin)
-   │  │  ├─ dashboard
-   │  │  └─ login
    │  ├─ about
    │  │  └─ page.tsx
    │  ├─ aid
+   │  │  └─ page.tsx
    │  ├─ contact
    │  │  └─ page.tsx
    │  ├─ globals.css
    │  ├─ layout.tsx
    │  ├─ news
    │  │  └─ page.tsx
-   │  └─ page.tsx
+   │  ├─ page.tsx
+   │  ├─ robots.ts
+   │  └─ sitemap.ts
    ├─ components
    │  ├─ admin
-   │  │  └─ AdminNewsManager.tsx
+   │  │  ├─ AdminNewsManager.tsx
+   │  │  ├─ Dashboard.tsx
+   │  │  ├─ Login.tsx
+   │  │  ├─ Post.tsx
+   │  │  └─ Posts.tsx
    │  └─ frontpage
    │     ├─ About.tsx
+   │     ├─ Aid.tsx
    │     ├─ Body.tsx
    │     ├─ Contact.tsx
    │     ├─ Footer.tsx
@@ -39,6 +44,7 @@ pan
    │     ├─ Hero.tsx
    │     └─ News.tsx
    ├─ context
+   │  ├─ AuthContext.tsx
    │  └─ NewsContext.tsx
    ├─ eslint.config.mjs
    ├─ next-env.d.ts
@@ -49,7 +55,8 @@ pan
    ├─ postcss.config.mjs
    ├─ public
    │  ├─ paan.svg
-   │  └─ pann.PNG
+   │  ├─ pann.PNG
+   │  └─ regions.png
    └─ tsconfig.json
 
 ```
