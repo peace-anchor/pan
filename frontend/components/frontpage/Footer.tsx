@@ -8,10 +8,9 @@ const FOOTER_LINKS = [
     heading: "Organization",
     links: [
       { label: "Who We Are", href: "/#about" },
-      { label: "Vision & Mission", href: "/#about" },
+      { label: "Vision & Mission", href: "/about#vision" },
       { label: "Core Values", href: "/#about" },
       { label: "Organizational Structure", href: "/#about" },
-      { label: "Our Mandate", href: "/#about" },
     ],
   },
   {
@@ -27,10 +26,8 @@ const FOOTER_LINKS = [
   {
     heading: "Resources",
     links: [
-      { label: "Latest News", href: "/news" },
-      { label: "Aid Programs", href: "/#aid" },
+      { label: "Feeds", href: "/news" },
       { label: "Field Updates", href: "/news" },
-      { label: "Reports & Publications", href: "/news" },
     ],
   },
   {
@@ -39,7 +36,6 @@ const FOOTER_LINKS = [
       { label: "Get in Touch", href: "/contact" },
       { label: "Partner With Us", href: "/contact" },
       { label: "Support Our Work", href: "/contact" },
-      { label: "Media Enquiries", href: "/contact" },
     ],
   },
 ];

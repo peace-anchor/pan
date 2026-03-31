@@ -22,10 +22,10 @@ export interface NewsPost {
   category: string;
   featured: boolean;
   mediaType: MediaType;
-  mediaUrl: string;       // youtube url or external image url
-  imageBase64?: string;   // base64 for uploaded images
-  publishedAt: string;    // ISO string
-  updatedAt: string;      // ISO string
+  mediaUrl: string;
+  imageBase64?: string;
+  publishedAt: string;
+  updatedAt: string;
 }
 
 export const CATEGORIES = [
@@ -50,12 +50,15 @@ export function formatRelativeTime(iso: string): string {
   if (mins < 60) return `${mins}m ago`;
   if (hrs < 24) return `${hrs}h ago`;
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric",
+  });
 }
 
 export function formatFullDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+    day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
   });
 }
 
@@ -64,10 +67,11 @@ export function extractYouTubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
-const generateId = () => `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const generateId = () =>
+  `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 /* ─────────────────────────────────────────────
-   SEED DATA (shown when localStorage is empty)
+   SEED DATA
 ───────────────────────────────────────────── */
 const SEED_POSTS: NewsPost[] = [
   {
@@ -96,7 +100,30 @@ const SEED_POSTS: NewsPost[] = [
   },
 ];
 
-const STORAGE_KEY = "pan_news_posts";
+export const STORAGE_KEY = "pan_news_posts";
+
+/* ─────────────────────────────────────────────
+   STORAGE HELPERS
+───────────────────────────────────────────── */
+function readFromStorage(): NewsPost[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: NewsPost[] = JSON.parse(raw);
+    return parsed.sort(
+      (a, b) =>
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeToStorage(posts: NewsPost[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  } catch { /* storage quota */ }
+}
 
 /* ─────────────────────────────────────────────
    CONTEXT
@@ -113,42 +140,77 @@ const NewsContext = createContext<NewsContextValue | null>(null);
 export function NewsProvider({ children }: { children: ReactNode }) {
   const [posts, setPosts] = useState<NewsPost[]>([]);
 
-  /* load from storage on mount */
+  /* ── Initial load ── */
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: NewsPost[] = JSON.parse(raw);
-        setPosts(parsed.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()));
-      } else {
-        setPosts(SEED_POSTS);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_POSTS));
-      }
-    } catch {
+    const stored = readFromStorage();
+    if (stored.length > 0) {
+      setPosts(stored);
+    } else {
+      writeToStorage(SEED_POSTS);
       setPosts(SEED_POSTS);
     }
   }, []);
 
-  /* persist on every change */
-  const persist = useCallback((next: NewsPost[]) => {
-    const sorted = [...next].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-    setPosts(sorted);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted)); } catch { /* quota */ }
+  /* ── Cross-tab / same-tab sync ─────────────────────────────────────────
+     The native `storage` event fires in every tab EXCEPT the one that
+     wrote the data. A custom `pan_news_sync` event covers the writing tab
+     itself. Together they keep every open page in sync instantly.
+  ─────────────────────────────────────────────────────────────────────── */
+  useEffect(() => {
+    const sync = () => setPosts(readFromStorage());
+
+    // Other tabs
+    const onStorageEvent = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) sync();
+    };
+
+    window.addEventListener("storage", onStorageEvent);
+    window.addEventListener("pan_news_sync", sync);
+
+    return () => {
+      window.removeEventListener("storage", onStorageEvent);
+      window.removeEventListener("pan_news_sync", sync);
+    };
   }, []);
 
-  const createPost = useCallback((data: Omit<NewsPost, "id" | "publishedAt" | "updatedAt">) => {
-    const now = new Date().toISOString();
-    const post: NewsPost = { ...data, id: generateId(), publishedAt: now, updatedAt: now };
-    persist([post, ...posts]);
-  }, [posts, persist]);
+  /* ── Write helper ── */
+  const persist = useCallback((next: NewsPost[]) => {
+    const sorted = [...next].sort(
+      (a, b) =>
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+    writeToStorage(sorted);
+    // Notify THIS tab (storage event won't fire here)
+    window.dispatchEvent(new Event("pan_news_sync"));
+  }, []);
 
-  const updatePost = useCallback((id: string, data: Partial<Omit<NewsPost, "id" | "publishedAt">>) => {
-    persist(posts.map(p => p.id === id ? { ...p, ...data, updatedAt: new Date().toISOString() } : p));
-  }, [posts, persist]);
+  /* ── CRUD — always read fresh from storage first ── */
+  const createPost = useCallback(
+    (data: Omit<NewsPost, "id" | "publishedAt" | "updatedAt">) => {
+      const now = new Date().toISOString();
+      const post: NewsPost = { ...data, id: generateId(), publishedAt: now, updatedAt: now };
+      persist([post, ...readFromStorage()]);
+    },
+    [persist]
+  );
 
-  const deletePost = useCallback((id: string) => {
-    persist(posts.filter(p => p.id !== id));
-  }, [posts, persist]);
+  const updatePost = useCallback(
+    (id: string, data: Partial<Omit<NewsPost, "id" | "publishedAt">>) => {
+      persist(
+        readFromStorage().map((p) =>
+          p.id === id ? { ...p, ...data, updatedAt: new Date().toISOString() } : p
+        )
+      );
+    },
+    [persist]
+  );
+
+  const deletePost = useCallback(
+    (id: string) => {
+      persist(readFromStorage().filter((p) => p.id !== id));
+    },
+    [persist]
+  );
 
   return (
     <NewsContext.Provider value={{ posts, createPost, updatePost, deletePost }}>

@@ -276,13 +276,13 @@ export default function News() {
               <div className="w-1.5 h-16 bg-[#09145c] flex-shrink-0 mt-1" />
               <div>
                 <p className="text-[#09145c] text-[10px] font-black tracking-[0.4em] uppercase mb-1">
-                  Latest Updates
+                  Latest 
                 </p>
                 <h2
                   className="text-[#09145c] text-3xl md:text-4xl font-extrabold leading-tight"
                   style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
                 >
-                  News & Field Updates
+                  Updates
                 </h2>
                 <p className="text-gray-500 text-[13px] mt-2">
                   Stories, field reports, and programme updates from PAN's operations across Somalia.

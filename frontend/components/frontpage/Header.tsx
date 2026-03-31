@@ -6,14 +6,9 @@ import Link from "next/link";
 
 const LATEST_LINKS = [
   {
-    label: "News",
+    label: "Programs",
     href: "/news",
     desc: "Latest updates & field stories",
-  },
-  {
-    label: "Aid Programs",
-    href: "/aid",
-    desc: "Humanitarian support initiatives",
   },
 ];
 
@@ -86,7 +81,7 @@ function DonateModal({ onClose }: { onClose: () => void }) {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-[0.24em] text-gray-400 mb-0.5">Bank</p>
-                  <p className="text-[13px] font-bold text-[#09145c] tracking-wide">KCB Bank</p>
+                  <p className="text-[13px] font-bold text-[#09145c] tracking-wide"> Coming soon...</p>
                 </div>
                 <div className="w-6 h-6 bg-[#09145c]/6 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <svg className="w-3 h-3 text-[#09145c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,7 +97,7 @@ function DonateModal({ onClose }: { onClose: () => void }) {
                 <p className="text-[9px] font-black uppercase tracking-[0.24em] text-gray-400 mb-2">Visa Account Number</p>
                 <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 px-4 py-3">
                   <p className="text-[15px] font-black text-[#09145c] tracking-[0.2em] font-mono">
-                    2749 6483 9273 9264
+                    
                   </p>
                   <button
                     onClick={handleCopy}
@@ -237,7 +232,7 @@ export default function Header() {
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>
 
-              <Link href="/about#what-we-do" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
+              <Link href="/about#what" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
                 What We Do
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>

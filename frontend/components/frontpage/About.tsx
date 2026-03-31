@@ -480,7 +480,7 @@ export default function About() {
           <div className="space-y-14">
 
             {/* Executive Summary + Quick Facts */}
-            <div className="grid lg:grid-cols-[1fr_360px] gap-10">
+            <div  className="grid lg:grid-cols-[1fr_360px] gap-10">
               <div>
                 <SectionLabel>Executive Summary</SectionLabel>
                 <p className="text-gray-600 text-[14px] leading-[1.95]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
@@ -540,7 +540,7 @@ export default function About() {
                   href="/contact"
                   className="flex items-center justify-between bg-[#09145c] text-white px-5 py-4 group hover:bg-[#0d1e85] transition-colors duration-150"
                 >
-                  <div>
+                  <div id="vision">
                     <p className="text-[11px] font-black uppercase tracking-[0.14em]">Partner With PAN</p>
                     <p className="text-white/50 text-[11px] mt-0.5">Contact us to collaborate</p>
                   </div>
@@ -552,7 +552,7 @@ export default function About() {
             </div>
 
             {/* Vision & Mission */}
-            <div>
+            <div >
               <SectionLabel>Vision & Mission</SectionLabel>
               <div className="grid sm:grid-cols-2 gap-5">
                 <div className="bg-[#09145c] p-7 relative overflow-hidden">
@@ -623,7 +623,7 @@ export default function About() {
 
         {/* ── BACKGROUND & CONTEXT ── */}
         {activeTab === "Background & Context" && (
-          <div className="space-y-10">
+          <div  className="space-y-10">
             <div className="grid lg:grid-cols-[1fr_340px] gap-10">
               <div>
                 <SectionLabel>Somalia's Humanitarian & Security Landscape</SectionLabel>
