@@ -29,7 +29,7 @@ export default function Hero() {
       <div className="relative w-full min-h-[85vh] flex items-center overflow-hidden">
         
         {/* Background Image */}
-        <div className="absolute inset-0 bg-[url('/img.jpg')] bg-cover bg-center" />
+        <div className="absolute inset-0 bg-[url('/police.jpg')] bg-cover bg-center" />
 
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/60" />

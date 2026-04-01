@@ -100,6 +100,7 @@ export default function Contact() {
   });
   const [formState, setFormState] = useState<FormState>("idle");
   const [errors, setErrors] = useState<Partial<FormData>>({});
+  const [apiError, setApiError] = useState<string>("");
 
   const validate = (): boolean => {
     const e: Partial<FormData> = {};
@@ -120,15 +121,61 @@ export default function Contact() {
     if (errors[name as keyof FormData]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
+    if (apiError) {
+      setApiError("");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+
     setFormState("loading");
-    // Simulate submission
-    await new Promise((res) => setTimeout(res, 1800));
-    setFormState("success");
+    setApiError("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to send message");
+      }
+
+      const data = await response.json();
+      if (!data.success) {
+        throw new Error("Server returned an error");
+      }
+
+      setFormState("success");
+    } catch (error) {
+      console.error("Submission error:", error);
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : "An error occurred while sending your message. Please try again."
+      );
+      setFormState("error");
+    }
+  };
+
+  const resetForm = () => {
+    setFormState("idle");
+    setForm({
+      fullName: "",
+      organization: "",
+      email: "",
+      phone: "",
+      subject: "",
+      enquiryType: "",
+      message: "",
+    });
+    setErrors({});
+    setApiError("");
   };
 
   const inputBase =
@@ -204,7 +251,7 @@ export default function Contact() {
                   respond within 2–3 business days.
                 </p>
                 <button
-                  onClick={() => { setFormState("idle"); setForm({ fullName: "", organization: "", email: "", phone: "", subject: "", enquiryType: "", message: "" }); }}
+                  onClick={resetForm}
                   className="bg-[#09145c] text-white text-[11px] font-black uppercase tracking-[0.14em] px-6 py-2.5 hover:bg-[#0d1e85] transition-colors duration-150"
                 >
                   Send Another Message
@@ -215,6 +262,21 @@ export default function Contact() {
                 <p className="text-[10px] font-black tracking-[0.32em] uppercase text-[#09145c] mb-6 pb-3 border-b border-gray-100">
                   Contact Form
                 </p>
+
+                {/* API Error Alert */}
+                {formState === "error" && apiError && (
+                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <p className="text-red-800 text-[13px] font-semibold">Error Sending Message</p>
+                        <p className="text-red-700 text-[12px] mt-1">{apiError}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Row 1 */}
                 <div className="grid sm:grid-cols-2 gap-4 mb-4">
