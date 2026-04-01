@@ -7,27 +7,27 @@ const FOOTER_LINKS = [
   {
     heading: "Organization",
     links: [
-      { label: "Who We Are", href: "/#about" },
-      { label: "Vision & Mission", href: "/about#vision" },
-      { label: "Core Values", href: "/#about" },
-      { label: "Organizational Structure", href: "/#about" },
+      { label: "Who We Are", href: "/about" },
+      { label: "Vision & Mission", href: "/about" },
+      { label: "Core Values", href: "/about" },
+      { label: "Organizational Structure", href: "/about" },
     ],
   },
   {
     heading: "Programs",
     links: [
-      { label: "Peacebuilding", href: "/#about" },
-      { label: "Civilian Protection", href: "/#about" },
-      { label: "Humanitarian Access", href: "/#about" },
-      { label: "Mine Action Support", href: "/#about" },
-      { label: "Data Collection & Analysis", href: "/#about" },
+      { label: "Peacebuilding", href: "/about" },
+      { label: "Civilian Protection", href: "/about" },
+      { label: "Humanitarian Access", href: "/about" },
+      { label: "Mine Action Support", href: "/about" },
+      { label: "Data Collection & Analysis", href: "/about" },
     ],
   },
   {
     heading: "Resources",
     links: [
-      { label: "Feeds", href: "/news" },
-      { label: "Field Updates", href: "/news" },
+      { label: "Feeds", href: "/" },
+      { label: "Field Updates", href: "/" },
     ],
   },
   {

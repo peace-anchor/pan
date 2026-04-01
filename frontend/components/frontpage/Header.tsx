@@ -4,13 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-const LATEST_LINKS = [
-  {
-    label: "Programs",
-    href: "/news",
-    desc: "Latest updates & field stories",
-  },
-];
 
 function DonateModal({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -232,36 +225,15 @@ export default function Header() {
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>
 
-              <Link href="/about#what" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
+              <Link href="/about" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
                 What We Do
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>
 
-              <Link href="/#where we work" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
+              <Link href="/#where-we-work" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
                 Where We Work
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>
-
-              {/* Latest Dropdown (Desktop) */}
-              <div ref={dropdownRef} className="relative h-full flex items-center border-r border-gray-100" onMouseEnter={() => { if (hoverTimer.current) clearTimeout(hoverTimer.current); setLatestOpen(true); }} onMouseLeave={() => { hoverTimer.current = setTimeout(() => setLatestOpen(false), 120); }}>
-                <button className={`relative h-full flex items-center gap-1.5 px-5 text-[12px] font-bold uppercase tracking-[0.1em] transition-colors group ${latestOpen ? "text-[#09145c]" : "text-gray-600 hover:text-[#09145c]"}`}>
-                  Latest
-                  <svg className={`w-3 h-3 transition-transform duration-200 ${latestOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
-                  <span className={`absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] transition-transform duration-200 origin-left ${latestOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
-                </button>
-                <div className={`absolute top-full left-0 min-w-[260px] bg-white border border-gray-200 shadow-lg transition-all duration-200 origin-top ${latestOpen ? "opacity-100 scale-y-100 translate-y-0" : "opacity-0 scale-y-95 pointer-events-none -translate-y-1"}`}>
-                  <div className="h-[3px] bg-[#09145c]" />
-                  {LATEST_LINKS.map((item, i) => (
-                    <Link key={item.label} href={item.href} className="flex items-start gap-3 px-5 py-4 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0" onClick={() => setLatestOpen(false)}>
-                      <span className="w-5 h-5 bg-[#09145c]/8 flex items-center justify-center text-[10px] font-black text-[#09145c] mt-0.5">{i + 1}</span>
-                      <div>
-                        <p className="text-[12px] font-bold text-[#09145c] uppercase tracking-[0.12em]">{item.label}</p>
-                        <p className="text-[11px] text-gray-400 mt-0.5">{item.desc}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
 
               {/* Donate — opens modal */}
               <button
@@ -321,23 +293,6 @@ export default function Header() {
                   <Link href="/where-we-work" className="block py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-gray-700 hover:text-[#09145c]" onClick={() => setMobileOpen(false)}>
                     Where We Work
                   </Link>
-                </div>
-
-                {/* Sidebar Accordion */}
-                <div className="border-t border-gray-100 pt-2">
-                  <button className="w-full flex items-center justify-between py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-gray-700" onClick={() => setMobileLatestOpen((v) => !v)}>
-                    Latest
-                    <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${mobileLatestOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
-                  </button>
-                  <div className={`overflow-hidden transition-all duration-300 ${mobileLatestOpen ? "max-h-40 opacity-100 mt-2" : "max-h-0 opacity-0"}`}>
-                    <div className="pl-4 flex flex-col gap-2 border-l-2 border-[#09145c]/10">
-                      {LATEST_LINKS.map((item) => (
-                        <Link key={item.label} href={item.href} className="py-2 text-[12px] font-semibold text-gray-500 hover:text-[#09145c]" onClick={() => { setMobileOpen(false); }}>
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
                 </div>
 
                 {/* Donate — opens modal from mobile sidebar */}

@@ -10,14 +10,18 @@ background: "#ffffff",
 pan
 ├─ README.md
 └─ frontend
+   ├─ .env
    ├─ AGENTS.md
    ├─ CLAUDE.md
    ├─ README.md
    ├─ app
    │  ├─ about
    │  │  └─ page.tsx
-   │  ├─ aid
+   │  ├─ admin
    │  │  └─ page.tsx
+   │  ├─ api
+   │  │  └─ contact
+   │  │     └─ route.ts
    │  ├─ contact
    │  │  └─ page.tsx
    │  ├─ globals.css
@@ -29,11 +33,11 @@ pan
    │  └─ sitemap.ts
    ├─ components
    │  ├─ admin
-   │  │  ├─ AdminNewsManager.tsx
+   │  │  ├─ AdminShell.tsx
    │  │  ├─ Dashboard.tsx
    │  │  ├─ Login.tsx
-   │  │  ├─ Post.tsx
-   │  │  └─ Posts.tsx
+   │  │  ├─ NewsEditor.tsx
+   │  │  └─ PostList.tsx
    │  └─ frontpage
    │     ├─ About.tsx
    │     ├─ Aid.tsx
@@ -54,9 +58,11 @@ pan
    ├─ pnpm-workspace.yaml
    ├─ postcss.config.mjs
    ├─ public
+   │  ├─ img.jpg
    │  ├─ paan.svg
    │  ├─ pann.PNG
-   │  └─ regions.png
+   │  ├─ regions.png
+   │  └─ sm.png
    └─ tsconfig.json
 
 ```
