@@ -1,28 +1,138 @@
 "use client";
 
-import { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
+
+type Step = "email" | "otp";
 
 export default function Login() {
-  const { login } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const { requestOtp, verifyOtp } = useAuth();
+  const [step, setStep] = useState<Step>("email");
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPass, setShowPass] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Countdown timer for resend
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
+
+  // Auto-focus first OTP box when step changes
+  useEffect(() => {
+    if (step === "otp") {
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
+    }
+  }, [step]);
+
+  /* ── Step 1: request OTP ── */
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || loading) return;
     setError("");
     setLoading(true);
-    // slight delay for UX feel
-    await new Promise(r => setTimeout(r, 600));
-    const ok = login(username.trim(), password);
-    if (!ok) {
-      setError("Invalid credentials. Please try again.");
+    try {
+      await requestOtp(email.trim());
+      setStep("otp");
+      setResendCooldown(60);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  /* ── Step 2: verify OTP ── */
+  const handleVerifyOtp = async (fullOtp?: string) => {
+    const code = fullOtp ?? otp.join("");
+    if (code.length < 6 || loading) return;
+    setError("");
+    setLoading(true);
+    try {
+      await verifyOtp(email.trim(), code);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Invalid or expired code.");
+      setOtp(["", "", "", "", "", ""]);
+      setTimeout(() => inputRefs.current[0]?.focus(), 50);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ── OTP input handlers ── */
+  const handleOtpChange = (index: number, value: string) => {
+    const char = value.slice(-1); // Get last typed char
+    if (char && !/^\d$/.test(char)) return; // Only allow digits
+
+    const newOtp = [...otp];
+    newOtp[index] = char;
+    setOtp(newOtp);
+
+    // Move focus forward
+    if (char && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+
+    // Auto-submit
+    if (newOtp.every(d => d !== "") && newOtp.length === 6) {
+      handleVerifyOtp(newOtp.join(""));
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace") {
+      if (!otp[index] && index > 0) {
+        const newOtp = [...otp];
+        newOtp[index - 1] = "";
+        setOtp(newOtp);
+        inputRefs.current[index - 1]?.focus();
+      }
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    
+    const newOtp = [...otp];
+    pasted.split("").forEach((digit, i) => {
+      if (i < 6) newOtp[i] = digit;
+    });
+    setOtp(newOtp);
+    
+    const nextIndex = Math.min(pasted.length, 5);
+    inputRefs.current[nextIndex]?.focus();
+
+    if (pasted.length === 6) {
+      handleVerifyOtp(pasted);
+    }
+  };
+
+  const handleResend = async () => {
+    if (resendCooldown > 0 || loading) return;
+    setError("");
+    setOtp(["", "", "", "", "", ""]);
+    setLoading(true);
+    try {
+      await requestOtp(email.trim());
+      setResendCooldown(60);
+      inputRefs.current[0]?.focus();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to resend OTP.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,7 +140,7 @@ export default function Login() {
       {/* top bar */}
       <div className="border-b border-white/10 px-8 py-4 flex items-center gap-3">
         <div className="relative w-8 h-8 flex-shrink-0">
-          <Image src="/pann.PNG" alt="PAN" fill className="object-contain" />
+          <Image src="/pann.PNG" alt="PAN" fill className="object-contain" priority />
         </div>
         <div>
           <p className="text-white text-[11px] font-black tracking-[0.2em] uppercase leading-tight">
@@ -45,116 +155,181 @@ export default function Login() {
       {/* main */}
       <div className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-sm">
-          {/* label */}
-          <div className="mb-10">
-            <p className="text-[#c8922a] text-[10px] font-black tracking-[0.38em] uppercase mb-2">
-              Admin Portal
-            </p>
-            <h1
-              className="text-white text-3xl font-extrabold leading-tight"
-              style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
-            >
-              Sign in to your<br />dashboard
-            </h1>
-            <p className="text-white/40 text-[13px] mt-3">
-              Manage news posts and field updates.
-            </p>
-          </div>
 
-          {/* form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* username */}
-            <div>
-              <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-2">
-                Username
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  placeholder="admin"
-                  autoComplete="username"
-                  required
-                  className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20 text-[13px] pl-10 pr-4 py-3.5 focus:outline-none focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a] transition-colors"
-                />
-              </div>
-            </div>
-
-            {/* password */}
-            <div>
-              <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <input
-                  type={showPass ? "text" : "password"}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  required
-                  className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20 text-[13px] pl-10 pr-12 py-3.5 focus:outline-none focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a] transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(v => !v)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-white/30 hover:text-white/60 transition-colors"
+          {/* ── Email step ── */}
+          {step === "email" && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="mb-10">
+                <p className="text-[#c8922a] text-[10px] font-black tracking-[0.38em] uppercase mb-2">
+                  Admin Portal
+                </p>
+                <h1
+                  className="text-white text-3xl font-extrabold leading-tight"
+                  style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
                 >
-                  {showPass ? (
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  Sign in to your<br />dashboard
+                </h1>
+                <p className="text-white/40 text-[13px] mt-3">
+                  Enter your admin email. We'll send a one-time code.
+                </p>
+              </div>
+
+              <form onSubmit={handleRequestOtp} className="space-y-5">
+                <div>
+                  <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-2">
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                      <svg className="w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@example.com"
+                      autoComplete="email"
+                      required
+                      className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20 text-[13px] pl-10 pr-4 py-3.5 focus:outline-none focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a] transition-all"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 px-4 py-3 animate-in shake-1">
+                    <svg className="w-3.5 h-3.5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
+                    <p className="text-red-400 text-[11px] font-semibold">{error}</p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#c8922a] text-white text-[12px] font-black uppercase tracking-[0.2em] py-4 hover:bg-[#b07d24] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {loading ? (
+                    <>
+                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                      Sending code…
+                    </>
                   ) : (
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
+                    <>
+                      Send one-time code
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </>
                   )}
                 </button>
+              </form>
+            </div>
+          )}
+
+          {/* ── OTP step ── */}
+          {step === "otp" && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="mb-10">
+                <button
+                  onClick={() => { setStep("email"); setError(""); setOtp(["", "", "", "", "", ""]); }}
+                  className="flex items-center gap-1.5 text-white/40 hover:text-white/70 text-[11px] font-bold tracking-[0.1em] uppercase mb-6 transition-colors"
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                  Back
+                </button>
+                <p className="text-[#c8922a] text-[10px] font-black tracking-[0.38em] uppercase mb-2">
+                  Verification
+                </p>
+                <h1
+                  className="text-white text-3xl font-extrabold leading-tight"
+                  style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+                >
+                  Check your<br />inbox
+                </h1>
+                <p className="text-white/40 text-[13px] mt-3 leading-relaxed">
+                  We sent a 6-digit code to<br />
+                  <span className="text-white/70 font-semibold">{email}</span>
+                </p>
+              </div>
+
+              <div className="space-y-7">
+                <div>
+                  <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-white/50 mb-3">
+                    One-time code
+                  </label>
+                  <div className="flex gap-2 sm:gap-3" onPaste={handleOtpPaste}>
+                    {otp.map((digit, i) => (
+                      <input
+                        key={i}
+                        ref={(el) => { inputRefs.current[i] = el; }}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onFocus={(e) => e.target.select()}
+                        onChange={(e) => handleOtpChange(i, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                        disabled={loading}
+                        className={`flex-1 aspect-square min-w-0 text-center text-white text-xl font-extrabold bg-white/5 border transition-all focus:outline-none disabled:opacity-40 rounded-sm ${
+                          digit
+                            ? "border-[#c8922a] bg-[#c8922a]/10"
+                            : "border-white/10 focus:border-[#c8922a] focus:ring-1 focus:ring-[#c8922a]"
+                        }`}
+                        style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 px-4 py-3 animate-in shake-1">
+                    <svg className="w-3.5 h-3.5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p className="text-red-400 text-[11px] font-semibold">{error}</p>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => handleVerifyOtp()}
+                  disabled={loading || otp.join("").length < 6}
+                  className="w-full bg-[#c8922a] text-white text-[12px] font-black uppercase tracking-[0.2em] py-4 hover:bg-[#b07d24] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {loading ? (
+                    <>
+                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                      Verifying…
+                    </>
+                  ) : "Verify & Sign In"}
+                </button>
+
+                <p className="text-center text-[11px] text-white/30">
+                  Didn't receive it?{" "}
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendCooldown > 0 || loading}
+                    className="text-white/60 hover:text-white font-bold underline underline-offset-2 disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed transition-colors"
+                  >
+                    {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                  </button>
+                </p>
               </div>
             </div>
+          )}
 
-            {/* error */}
-            {error && (
-              <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 px-4 py-3">
-                <svg className="w-3.5 h-3.5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-red-400 text-[11px] font-semibold">{error}</p>
-              </div>
-            )}
-
-            {/* submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#c8922a] text-white text-[12px] font-black uppercase tracking-[0.2em] py-4 hover:bg-[#b07d24] transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? (
-                <>
-                  <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  Authenticating...
-                </>
-              ) : "Sign In"}
-            </button>
-          </form>
-
-          {/* hint */}
-          <p className="text-white/20 text-[10px] text-center mt-8 tracking-wide">
+          <p className="text-white/20 text-[10px] text-center mt-10 tracking-wide">
             Restricted access — Peace Anchor Network staff only
           </p>
         </div>

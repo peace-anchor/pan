@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useNews, formatRelativeTime, formatFullDate } from "@/context/NewsContext";
-import type { NewsPost } from "@/context/NewsContext";
+// 1. Hook from Context
+import { useNews } from "@/context/NewsContext";
+// 2. Helpers from Utils
+import { formatRelativeTime, formatFullDate } from "@/utils/news";
+// 3. Types from Types
+import type { NewsPost } from "@/types/news";
 
 interface Props {
   onEdit: (post: NewsPost) => void;
