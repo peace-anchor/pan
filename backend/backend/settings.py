@@ -31,7 +31,11 @@ SECRET_KEY = 'django-insecure-l_e%!mu(=ox+12_b_vnz*(#yrs8%qo&komm(o=70&nq&2x+)2z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOST", "").split(",")
+ALLOWED_HOSTS = [
+    "pan-wx6o.onrender.com", 
+    "localhost", 
+    "127.0.0.1"
+]
 
 # Application definition
 
@@ -44,11 +48,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     "rest_framework",
+    "corsheaders",
 
     "staff",
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -135,7 +141,7 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.AllowAny',
     ),
 }
 
@@ -157,7 +163,14 @@ CSRF_TRUSTED_ORIGINS = [
     "https://peaceanchor.org",
 ]
 
-STATIC_URL = 'static/'
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3003",
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:3002",
+    "http://localhost:3004",
+]
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = '/media/'
