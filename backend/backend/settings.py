@@ -56,6 +56,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -159,19 +160,29 @@ SIMPLE_JWT = {
     'USER_ID_CLAIM': 'user_id',
 }
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://peaceanchor.org",
-]
-
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3003",
+    # Production frontend
+    "https://peaceanchor.org",
+    "https://www.peaceanchor.org",
+    # Local development
     "http://localhost:3000",
     "http://localhost:3001",
     "http://localhost:3002",
+    "http://localhost:3003",
     "http://localhost:3004",
 ]
 
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://peaceanchor.org",
+    "https://www.peaceanchor.org",
+    "https://pan-wx6o.onrender.com",
+]
+
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_URL = 'static/'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
