@@ -6,7 +6,8 @@ export interface NewsPost {
   title: string;
   body: string;
   author: string;
-  category: string;
+  category: string;       // category name (read display)
+  categoryId?: number;    // category id (used for writes)
 
   featured: boolean;
 
@@ -22,7 +23,7 @@ export interface CreateNewsPayload {
   title: string;
   body: string;
   author: string;
-  category: string;
+  category: number;       // send ID to backend
 
   featured: boolean;
 
@@ -37,7 +38,7 @@ export interface NewsFormState {
   title: string;
   body: string;
   author: string;
-  category: string;
+  categoryId: string;     // stored as string (select value), converted to number on submit
 
   featured: boolean;
 
@@ -46,11 +47,27 @@ export interface NewsFormState {
   imageBase64: string;
 }
 
+export interface CategoryPayload {
+  id: number;
+  name: string;
+}
+
 export interface NewsContextValue {
   posts: NewsPost[];
+  categories: CategoryPayload[];
   isLoading: boolean;
+  categoriesLoading: boolean;
   fetchPosts: () => Promise<void>;
-  createPost: (data: Omit<NewsPost, "id" | "publishedAt" | "updatedAt">) => Promise<void>;
-  updatePost: (id: string, data: Partial<Omit<NewsPost, "id" | "publishedAt">>) => Promise<void>;
+  fetchCategories: () => Promise<void>;
+  createPost: (data: CreateNewsPayload) => Promise<void>;
+  updatePost: (id: string, data: UpdateNewsPayload) => Promise<void>;
   deletePost: (id: string) => Promise<void>;
+  createCategory: (name: string) => Promise<void>;
+  updateCategory: (id: number, name: string) => Promise<void>;
+  deleteCategory: (id: number) => Promise<CategoryDeleteResult>;
+}
+
+export interface CategoryDeleteResult {
+  ok: boolean;
+  error?: string;
 }

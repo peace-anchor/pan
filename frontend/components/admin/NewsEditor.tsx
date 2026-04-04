@@ -2,19 +2,19 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useNews } from "@/context/NewsContext";
-import { CATEGORIES, extractYouTubeId } from "@/utils/news";
-import type { NewsPost, MediaType } from "@/types/news";
+import { extractYouTubeId } from "@/utils/news";
+import type { NewsPost, MediaType, NewsFormState } from "@/types/news";
 
 interface Props {
   editing?: NewsPost | null;
   onDone: () => void;
 }
 
-const EMPTY = {
+const EMPTY: NewsFormState = {
   title: "",
   body: "",
   author: "",
-  category: CATEGORIES[0] as string,
+  categoryId: "",
   featured: false,
   mediaType: "none" as MediaType,
   mediaUrl: "",
@@ -22,34 +22,48 @@ const EMPTY = {
 };
 
 export default function NewsEditor({ editing, onDone }: Props) {
-  const { createPost, updatePost } = useNews();
+  const { createPost, updatePost, categories, categoriesLoading } = useNews();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ ...EMPTY });
+  const [form, setForm] = useState<NewsFormState>({ ...EMPTY });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  // Seed default category once categories load
   useEffect(() => {
-    if (editing) {
+    if (categories.length && !editing && !form.categoryId) {
+      setForm((prev) => ({ ...prev, categoryId: String(categories[0].id) }));
+    }
+  }, [categories, editing, form.categoryId]);
+
+  // Populate form when editing
+  useEffect(() => {
+    if (editing && categories.length) {
+      const matched = categories.find(
+        (c) => c.id === editing.categoryId || c.name === editing.category
+      );
       setForm({
         title: editing.title,
         body: editing.body,
         author: editing.author,
-        category: editing.category,
+        categoryId: matched ? String(matched.id) : "",
         featured: editing.featured,
         mediaType: editing.mediaType,
         mediaUrl: editing.mediaUrl ?? "",
         imageBase64: editing.imageBase64 ?? "",
       });
-    } else {
-      setForm({ ...EMPTY });
+    } else if (!editing) {
+      setForm({
+        ...EMPTY,
+        categoryId: categories.length ? String(categories[0].id) : "",
+      });
     }
     setErrors({});
     setSuccess(false);
-  }, [editing]);
+  }, [editing, categories]);
 
-  const set = (k: keyof typeof EMPTY, v: unknown) => {
+  const set = <K extends keyof NewsFormState>(k: K, v: NewsFormState[K]) => {
     setForm((prev) => ({ ...prev, [k]: v }));
     if (errors[k]) setErrors((prev) => { const n = { ...prev }; delete n[k]; return n; });
   };
@@ -71,6 +85,7 @@ export default function NewsEditor({ editing, onDone }: Props) {
     if (!form.title.trim()) e.title = "Title is required";
     if (!form.body.trim()) e.body = "Body is required";
     if (!form.author.trim()) e.author = "Author is required";
+    if (!form.categoryId) e.categoryId = "Category is required";
     if (form.mediaType === "youtube" && !extractYouTubeId(form.mediaUrl))
       e.mediaUrl = "Enter a valid YouTube URL";
     if (form.mediaType === "image" && !form.mediaUrl.trim() && !form.imageBase64)
@@ -84,19 +99,16 @@ export default function NewsEditor({ editing, onDone }: Props) {
     if (!validate()) return;
     setSaving(true);
 
-    // Build payload that matches Django serializer field names (camelCase)
     const payload = {
       title: form.title.trim(),
       body: form.body.trim(),
       author: form.author.trim(),
-      category: form.category,
+      category: Number(form.categoryId),   // ← integer ID to backend
       featured: form.featured,
       mediaType: form.mediaType,
       mediaUrl:
         form.mediaType === "image"
-          ? form.imageBase64
-            ? ""
-            : form.mediaUrl.trim()
+          ? form.imageBase64 ? "" : form.mediaUrl.trim()
           : form.mediaUrl.trim(),
       imageBase64: form.mediaType === "image" ? form.imageBase64 : "",
     };
@@ -110,8 +122,6 @@ export default function NewsEditor({ editing, onDone }: Props) {
       setSuccess(true);
       setTimeout(() => { setSuccess(false); onDone(); }, 800);
     } catch (err) {
-      console.error("Failed to save post:", err);
-      // Try to surface a useful error message
       let msg = "Failed to save post. Try again.";
       if (err instanceof Error) {
         try {
@@ -184,19 +194,32 @@ export default function NewsEditor({ editing, onDone }: Props) {
           />
           {errors.author && <p className="text-[11px] text-red-500 mt-1">{errors.author}</p>}
         </div>
+
         <div>
           <label className="block text-[9px] font-black tracking-[0.28em] uppercase text-gray-500 mb-1.5">
-            Category
+            Category <span className="text-red-500">*</span>
           </label>
-          <select
-            value={form.category}
-            onChange={(e) => set("category", e.target.value)}
-            className="w-full border border-gray-200 text-[13px] px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[#09145c] focus:border-[#09145c] transition-colors bg-white appearance-none"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          {categoriesLoading ? (
+            <div className="w-full border border-gray-200 text-[13px] px-4 py-3 text-gray-400">
+              Loading categories…
+            </div>
+          ) : categories.length === 0 ? (
+            <div className={`w-full border text-[13px] px-4 py-3 text-gray-400 bg-gray-50 ${errors.categoryId ? "border-red-400" : "border-gray-200"}`}>
+              No categories yet — add one in the Categories tab
+            </div>
+          ) : (
+            <select
+              value={form.categoryId}
+              onChange={(e) => set("categoryId", e.target.value)}
+              className={`w-full border text-[13px] px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[#09145c] focus:border-[#09145c] transition-colors bg-white appearance-none ${errors.categoryId ? "border-red-400" : "border-gray-200"}`}
+            >
+              <option value="" disabled>Select a category…</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          )}
+          {errors.categoryId && <p className="text-[11px] text-red-500 mt-1">{errors.categoryId}</p>}
         </div>
       </div>
 
@@ -211,9 +234,7 @@ export default function NewsEditor({ editing, onDone }: Props) {
             className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${form.featured ? "translate-x-5" : "translate-x-0.5"}`}
           />
         </button>
-        <div>
-          <p className="text-[12px] font-bold text-[#09145c]">Feature this post</p>
-        </div>
+        <p className="text-[12px] font-bold text-[#09145c]">Feature this post</p>
       </div>
 
       {/* Media */}

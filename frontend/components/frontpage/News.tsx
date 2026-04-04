@@ -1,16 +1,12 @@
 "use client";
 
 import { useState, useMemo } from "react";
-// 1. Import the data hook from Context
 import { useNews } from "@/context/NewsContext";
-// 2. Import formatting and constants from Utils
-import { 
-  formatRelativeTime, 
-  formatFullDate, 
-  extractYouTubeId, 
-  CATEGORIES 
+import {
+  formatRelativeTime,
+  formatFullDate,
+  extractYouTubeId,
 } from "@/utils/news";
-// 3. Import the interface from Types
 import type { NewsPost } from "@/types/news";
 
 /* ── Media renderer ── */
@@ -67,10 +63,17 @@ function FeaturedCard({ post, onClick }: { post: NewsPost; onClick: () => void }
       )}
       {!hasMedia && (
         <div className="w-full h-48 bg-[#09145c] relative overflow-hidden flex items-end p-6">
-          <div className="absolute inset-0 opacity-[0.06]"
-            style={{ backgroundImage: "repeating-linear-gradient(90deg,white 0,white 1px,transparent 1px,transparent 48px),repeating-linear-gradient(0deg,white 0,white 1px,transparent 1px,transparent 48px)" }} />
-          <span className="text-white/20 text-7xl font-black leading-none select-none"
-            style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(90deg,white 0,white 1px,transparent 1px,transparent 48px),repeating-linear-gradient(0deg,white 0,white 1px,transparent 1px,transparent 48px)",
+            }}
+          />
+          <span
+            className="text-white/20 text-7xl font-black leading-none select-none"
+            style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+          >
             PAN
           </span>
         </div>
@@ -92,7 +95,9 @@ function FeaturedCard({ post, onClick }: { post: NewsPost; onClick: () => void }
           {post.body.split("\n")[0]}
         </p>
         <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100">
-          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.12em]">{post.author}</span>
+          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-[0.12em]">
+            {post.author}
+          </span>
           <span className="text-gray-200">·</span>
           <time className="text-[11px] text-gray-400" title={formatFullDate(post.publishedAt)}>
             {formatRelativeTime(post.publishedAt)}
@@ -118,8 +123,10 @@ function NewsCard({ post, onClick }: { post: NewsPost; onClick: () => void }) {
       )}
       {!hasMedia && (
         <div className="w-full h-28 bg-gradient-to-br from-[#09145c]/10 to-[#09145c]/5 flex items-center justify-center flex-shrink-0">
-          <span className="text-[#09145c]/20 text-4xl font-black"
-            style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
+          <span
+            className="text-[#09145c]/20 text-4xl font-black"
+            style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+          >
             PAN
           </span>
         </div>
@@ -136,7 +143,9 @@ function NewsCard({ post, onClick }: { post: NewsPost; onClick: () => void }) {
           {post.body.split("\n")[0]}
         </p>
         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.1em] truncate">{post.author}</span>
+          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.1em] truncate">
+            {post.author}
+          </span>
           <time className="text-[10px] text-gray-400" title={formatFullDate(post.publishedAt)}>
             {formatRelativeTime(post.publishedAt)}
           </time>
@@ -151,7 +160,9 @@ function PostModal({ post, onClose }: { post: NewsPost; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center p-4 sm:p-8 overflow-y-auto"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white w-full max-w-3xl my-auto shadow-2xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
@@ -173,7 +184,10 @@ function PostModal({ post, onClose }: { post: NewsPost; onClose: () => void }) {
         {post.mediaType !== "none" && <PostMedia post={post} />}
 
         <div className="p-7 sm:p-10">
-          <h2 className="text-[#09145c] text-2xl sm:text-3xl font-extrabold mb-5" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
+          <h2
+            className="text-[#09145c] text-2xl sm:text-3xl font-extrabold mb-5"
+            style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+          >
             {post.title}
           </h2>
           <div className="flex items-center gap-4 mb-7 pb-5 border-b border-gray-100 text-[11px] text-gray-500 font-bold uppercase tracking-[0.12em]">
@@ -183,7 +197,11 @@ function PostModal({ post, onClose }: { post: NewsPost; onClose: () => void }) {
           </div>
           <div className="space-y-4">
             {post.body.split("\n\n").map((para, i) => (
-              <p key={i} className="text-gray-700 text-[14px] leading-[1.95]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
+              <p
+                key={i}
+                className="text-gray-700 text-[14px] leading-[1.95]"
+                style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+              >
                 {para}
               </p>
             ))}
@@ -196,11 +214,12 @@ function PostModal({ post, onClose }: { post: NewsPost; onClose: () => void }) {
 
 /* ── Main Component ── */
 export default function News() {
-  const { posts } = useNews();
+  const { posts, isLoading } = useNews();
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [selectedPost, setSelectedPost] = useState<NewsPost | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Derive category filter tabs from live posts — no hardcoded list
   const usedCategories = useMemo(() => {
     const cats = Array.from(new Set(posts.map((p) => p.category)));
     return ["All", ...cats];
@@ -210,7 +229,10 @@ export default function News() {
     return posts.filter((p) => {
       const matchCat = activeCategory === "All" || p.category === activeCategory;
       const q = searchQuery.toLowerCase();
-      const matchSearch = !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q);
+      const matchSearch =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.body.toLowerCase().includes(q);
       return matchCat && matchSearch;
     });
   }, [posts, activeCategory, searchQuery]);
@@ -226,8 +248,15 @@ export default function News() {
           <div className="flex gap-5">
             <div className="w-1.5 h-16 bg-[#09145c]" />
             <div>
-              <p className="text-[#09145c] text-[10px] font-black tracking-[0.4em] uppercase mb-1">Latest</p>
-              <h2 className="text-[#09145c] text-3xl font-extrabold" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>Updates</h2>
+              <p className="text-[#09145c] text-[10px] font-black tracking-[0.4em] uppercase mb-1">
+                Latest
+              </p>
+              <h2
+                className="text-[#09145c] text-3xl font-extrabold"
+                style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+              >
+                Updates
+              </h2>
             </div>
           </div>
           <input
@@ -240,15 +269,17 @@ export default function News() {
         </div>
       </div>
 
-      {/* Categories */}
+      {/* Category filter tabs — derived from live DB categories */}
       <div className="border-b border-gray-200 bg-white">
         <div className="max-w-7xl mx-auto px-6 flex gap-4 overflow-x-auto scrollbar-hide">
           {usedCategories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-3.5 text-[11px] font-black uppercase tracking-[0.14em] border-b-[3px] transition-all ${
-                activeCategory === cat ? "border-[#09145c] text-[#09145c]" : "border-transparent text-gray-400"
+              className={`px-4 py-3.5 text-[11px] font-black uppercase tracking-[0.14em] border-b-[3px] transition-all whitespace-nowrap ${
+                activeCategory === cat
+                  ? "border-[#09145c] text-[#09145c]"
+                  : "border-transparent text-gray-400 hover:text-[#09145c]"
               }`}
             >
               {cat}
@@ -259,16 +290,35 @@ export default function News() {
 
       {/* Grid */}
       <div className="max-w-7xl mx-auto px-6 py-12">
-        {filtered.length === 0 ? (
-          <div className="py-20 text-center text-gray-400 text-[13px]">No stories found matching your criteria.</div>
+        {isLoading ? (
+          <div className="py-20 text-center">
+            <div className="inline-flex items-center gap-2 text-gray-400 text-[12px] font-bold uppercase tracking-[0.14em]">
+              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+              </svg>
+              Loading stories…
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-20 text-center text-gray-400 text-[13px]">
+            No stories found matching your criteria.
+          </div>
         ) : (
           <div className="space-y-10">
             {featured && (
               <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
-                <FeaturedCard post={featured} onClick={() => setSelectedPost(featured)} />
+                <FeaturedCard
+                  post={featured}
+                  onClick={() => setSelectedPost(featured)}
+                />
                 <div className="flex flex-col gap-4">
                   {rest.slice(0, 2).map((post) => (
-                    <NewsCard key={post.id} post={post} onClick={() => setSelectedPost(post)} />
+                    <NewsCard
+                      key={post.id}
+                      post={post}
+                      onClick={() => setSelectedPost(post)}
+                    />
                   ))}
                 </div>
               </div>
@@ -276,7 +326,11 @@ export default function News() {
             {rest.length > 2 && (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 border-t border-gray-100 pt-8">
                 {rest.slice(2).map((post) => (
-                  <NewsCard key={post.id} post={post} onClick={() => setSelectedPost(post)} />
+                  <NewsCard
+                    key={post.id}
+                    post={post}
+                    onClick={() => setSelectedPost(post)}
+                  />
                 ))}
               </div>
             )}
@@ -284,7 +338,9 @@ export default function News() {
         )}
       </div>
 
-      {selectedPost && <PostModal post={selectedPost} onClose={() => setSelectedPost(null)} />}
+      {selectedPost && (
+        <PostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
+      )}
     </section>
   );
 }

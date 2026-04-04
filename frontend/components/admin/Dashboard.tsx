@@ -7,13 +7,14 @@ import { useAuth } from "@/context/AuthContext";
 import { useNews } from "@/context/NewsContext";
 import NewsEditor from "./NewsEditor";
 import PostsList from "@/components/admin/PostList";
+import CategoriesManager from "@/components/admin/CategoriesManager";
 import type { NewsPost } from "@/types/news";
 
-type View = "list" | "create" | "edit";
+type View = "list" | "create" | "edit" | "categories";
 
 export default function Dashboard() {
   const { logout, user } = useAuth();
-  const { posts } = useNews();
+  const { posts, categories } = useNews();
   const [view, setView] = useState<View>("list");
   const [editingPost, setEditingPost] = useState<NewsPost | null>(null);
 
@@ -41,7 +42,7 @@ export default function Dashboard() {
           {/* brand */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="relative w-7 h-7 flex-shrink-0">
-              <Image src="/pann.PNG" alt="PAN" fill className="object-contain" />
+              <Image src="/pann.PNG" alt="PAN" fill sizes="28px" className="object-contain" />
             </div>
             <div className="min-w-0">
               <p className="text-white text-[10px] sm:text-[11px] font-black tracking-[0.14em] sm:tracking-[0.18em] uppercase leading-none truncate">
@@ -55,7 +56,6 @@ export default function Dashboard() {
 
           {/* right */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            {/* User name pill */}
             {user?.full_name && (
               <span className="hidden sm:flex items-center gap-1.5 text-white/40 text-[10px] font-bold tracking-[0.1em] uppercase">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,7 +119,7 @@ export default function Dashboard() {
           </div>
 
           {/* stat cards */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {[
               {
                 label: "Total Posts",
@@ -136,6 +136,11 @@ export default function Dashboard() {
                 value: recentCount,
                 icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
               },
+              {
+                label: "Categories",
+                value: categories.length,
+                icon: "M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z",
+              },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -144,27 +149,16 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
                   <p className="text-[8px] sm:text-[9px] font-black tracking-[0.16em] sm:tracking-[0.22em] uppercase text-gray-400 leading-tight">
                     <span className="sm:hidden">
-                      {stat.label === "Total Posts"
-                        ? "Posts"
-                        : stat.label === "This Week"
-                        ? "Week"
+                      {stat.label === "Total Posts" ? "Posts"
+                        : stat.label === "This Week" ? "Week"
+                        : stat.label === "Categories" ? "Cats"
                         : stat.label}
                     </span>
                     <span className="hidden sm:inline">{stat.label}</span>
                   </p>
                   <div className="w-6 h-6 sm:w-7 sm:h-7 bg-[#09145c]/6 flex items-center justify-center flex-shrink-0">
-                    <svg
-                      className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#09145c]"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d={stat.icon}
-                      />
+                    <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#09145c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stat.icon} />
                     </svg>
                   </div>
                 </div>
@@ -187,12 +181,13 @@ export default function Dashboard() {
               {[
                 { id: "list" as View, label: "All Posts" },
                 { id: "create" as View, label: "New Post" },
+                { id: "categories" as View, label: "Categories" },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => {
                     setView(tab.id);
-                    if (tab.id === "list") setEditingPost(null);
+                    if (tab.id !== "edit") setEditingPost(null);
                   }}
                   className={`px-3 sm:px-5 py-2 sm:py-2.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.12em] sm:tracking-[0.14em] border-b-[3px] transition-colors -mb-[1px] whitespace-nowrap ${
                     view === tab.id || (view === "edit" && tab.id === "list")
@@ -206,8 +201,14 @@ export default function Dashboard() {
                       {totalPosts}
                     </span>
                   )}
+                  {tab.id === "categories" && categories.length > 0 && (
+                    <span className="ml-1.5 sm:ml-2 bg-[#09145c]/10 text-[#09145c] text-[8px] sm:text-[9px] font-black px-1 sm:px-1.5 py-0.5">
+                      {categories.length}
+                    </span>
+                  )}
                 </button>
               ))}
+
               {view === "edit" && (
                 <div className="px-3 sm:px-5 py-2 sm:py-2.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.12em] sm:tracking-[0.14em] border-b-[3px] border-[#c8922a] text-[#c8922a] -mb-[1px] whitespace-nowrap">
                   Editing
@@ -219,6 +220,7 @@ export default function Dashboard() {
           {/* Panel body */}
           <div className="p-4 sm:p-6">
             {view === "list" && <PostsList onEdit={handleEdit} />}
+
             {view === "create" && (
               <div>
                 <div className="mb-4 sm:mb-6">
@@ -226,13 +228,13 @@ export default function Dashboard() {
                     New Post
                   </p>
                   <p className="text-gray-500 text-[12px] sm:text-[13px]">
-                    Fill in the fields below. The post will be saved to the site
-                    immediately.
+                    Fill in the fields below. The post will be saved to the site immediately.
                   </p>
                 </div>
                 <NewsEditor onDone={handleDone} />
               </div>
             )}
+
             {view === "edit" && editingPost && (
               <div>
                 <div className="mb-4 sm:mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -240,30 +242,21 @@ export default function Dashboard() {
                     onClick={handleDone}
                     className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 hover:text-[#09145c] transition-colors"
                   >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 19l-7-7 7-7"
-                      />
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                     Back to all posts
                   </button>
                   <span className="text-gray-200 hidden sm:inline">·</span>
                   <p className="text-[11px] font-bold text-[#c8922a] uppercase tracking-[0.12em] truncate max-w-[180px] sm:max-w-none">
-                    {editingPost.title.slice(0, 40)}
-                    {editingPost.title.length > 40 ? "…" : ""}
+                    {editingPost.title.slice(0, 40)}{editingPost.title.length > 40 ? "…" : ""}
                   </p>
                 </div>
                 <NewsEditor editing={editingPost} onDone={handleDone} />
               </div>
             )}
+
+            {view === "categories" && <CategoriesManager />}
           </div>
         </div>
       </main>

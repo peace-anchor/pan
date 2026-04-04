@@ -1,13 +1,3 @@
-export const CATEGORIES = [
-  "General",
-  "Field Update",
-  "Security",
-  "Politics",
-  "Humanitarian",
-  "Community",
-  "International",
-] as const;
-
 export function extractYouTubeId(url: string): string | null {
   const regex =
     /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([A-Za-z0-9_-]{11})/;
