@@ -208,7 +208,7 @@ export default function Header() {
           <div className="flex items-center justify-between h-16 md:h-[68px]">
             <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
               <div className="relative w-10 h-10 md:w-11 md:h-11 flex-shrink-0 overflow-hidden">
-                <Image src="/pann.PNG" alt="Peace Anchor Network" fill className="object-contain" priority />
+                <Image src="/pan logo.svg" alt="Peace Anchor Network" fill className="object-contain" priority />
               </div>
               <div>
                 <p className="text-[#09145c] font-black text-[13px] md:text-[14px] tracking-[0.1em] uppercase leading-tight" style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif" }}>
@@ -225,7 +225,7 @@ export default function Header() {
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>
 
-              <Link href="/about" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
+              <Link href="/#what-we-do" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
                 What We Do
                 <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
               </Link>

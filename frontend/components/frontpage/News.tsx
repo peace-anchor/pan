@@ -9,6 +9,8 @@ import {
 } from "@/utils/news";
 import type { NewsPost } from "@/types/news";
 
+const PAGE_SIZE = 6;
+
 /* ── Media renderer ── */
 function PostMedia({ post }: { post: NewsPost }) {
   if (post.mediaType === "youtube") {
@@ -218,8 +220,8 @@ export default function News() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [selectedPost, setSelectedPost] = useState<NewsPost | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  // Derive category filter tabs from live posts — no hardcoded list
   const usedCategories = useMemo(() => {
     const cats = Array.from(new Set(posts.map((p) => p.category)));
     return ["All", ...cats];
@@ -237,16 +239,39 @@ export default function News() {
     });
   }, [posts, activeCategory, searchQuery]);
 
+  // Reset visible count when filter/search changes
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    setVisibleCount(PAGE_SIZE);
+  };
+
   const featured = filtered.find((p) => p.featured) ?? filtered[0];
+  // All non-featured posts
   const rest = filtered.filter((p) => p.id !== featured?.id);
+
+  // First 2 sidebar cards are always shown alongside featured (count toward PAGE_SIZE)
+  // Remaining cards are paginated
+  const sidebarCards = rest.slice(0, 2);
+  const extraCards = rest.slice(2);
+
+  // visibleCount applies to extraCards
+  const visibleExtra = extraCards.slice(0, visibleCount);
+  const hasMore = extraCards.length > visibleCount;
+  const remaining = Math.min(PAGE_SIZE, extraCards.length - visibleCount);
 
   return (
     <section id="news" className="w-full bg-white">
       {/* Header */}
       <div className="border-y border-gray-200 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row justify-between items-end gap-6">
+        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+          {/* Title — left-aligned at all breakpoints */}
           <div className="flex gap-5">
-            <div className="w-1.5 h-16 bg-[#09145c]" />
+            <div className="w-1.5 h-16 bg-[#09145c] flex-shrink-0" />
             <div>
               <p className="text-[#09145c] text-[10px] font-black tracking-[0.4em] uppercase mb-1">
                 Latest
@@ -259,23 +284,25 @@ export default function News() {
               </h2>
             </div>
           </div>
+
+          {/* Search — full width on mobile, fixed width on desktop */}
           <input
             type="text"
             placeholder="Search stories..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full sm:w-64 pl-4 pr-4 py-2.5 border border-gray-200 text-[12px] focus:outline-none focus:border-[#09145c]"
           />
         </div>
       </div>
 
-      {/* Category filter tabs — derived from live DB categories */}
+      {/* Category filter tabs */}
       <div className="border-b border-gray-200 bg-white">
         <div className="max-w-7xl mx-auto px-6 flex gap-4 overflow-x-auto scrollbar-hide">
           {usedCategories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => handleCategoryChange(cat)}
               className={`px-4 py-3.5 text-[11px] font-black uppercase tracking-[0.14em] border-b-[3px] transition-all whitespace-nowrap ${
                 activeCategory === cat
                   ? "border-[#09145c] text-[#09145c]"
@@ -306,6 +333,7 @@ export default function News() {
           </div>
         ) : (
           <div className="space-y-10">
+            {/* Featured hero row */}
             {featured && (
               <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
                 <FeaturedCard
@@ -313,7 +341,7 @@ export default function News() {
                   onClick={() => setSelectedPost(featured)}
                 />
                 <div className="flex flex-col gap-4">
-                  {rest.slice(0, 2).map((post) => (
+                  {sidebarCards.map((post) => (
                     <NewsCard
                       key={post.id}
                       post={post}
@@ -323,15 +351,49 @@ export default function News() {
                 </div>
               </div>
             )}
-            {rest.length > 2 && (
+
+            {/* Additional cards — paginated */}
+            {visibleExtra.length > 0 && (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 border-t border-gray-100 pt-8">
-                {rest.slice(2).map((post) => (
+                {visibleExtra.map((post) => (
                   <NewsCard
                     key={post.id}
                     post={post}
                     onClick={() => setSelectedPost(post)}
                   />
                 ))}
+              </div>
+            )}
+
+            {/* Show more / Show less */}
+            {(hasMore || visibleCount > PAGE_SIZE) && (
+              <div className="flex items-center gap-6 pt-2">
+                <div className="flex-1 h-px bg-gray-200" />
+                <div className="flex items-center gap-3">
+                  {hasMore && (
+                    <button
+                      onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
+                      className="flex items-center gap-2 px-5 py-2.5 border border-[#09145c] text-[#09145c] text-[11px] font-black uppercase tracking-[0.18em] hover:bg-[#09145c] hover:text-white transition-colors duration-200"
+                    >
+                      <span>Show {remaining} more</span>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                  )}
+                  {visibleCount > PAGE_SIZE && (
+                    <button
+                      onClick={() => setVisibleCount(PAGE_SIZE)}
+                      className="flex items-center gap-2 px-5 py-2.5 border border-gray-200 text-gray-400 text-[11px] font-black uppercase tracking-[0.18em] hover:border-gray-400 hover:text-gray-600 transition-colors duration-200"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" />
+                      </svg>
+                      <span>Show less</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex-1 h-px bg-gray-200" />
               </div>
             )}
           </div>
