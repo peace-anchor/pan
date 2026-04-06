@@ -53,7 +53,7 @@ export default function Footer() {
             <div>
               <Link href="/" className="flex items-center gap-3 mb-6 w-fit group">
                 <div className="relative w-12 h-12 bg-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-                  <Image src="/pann.PNG" alt="PAN Logo" fill className="object-contain p-1" />
+                  <Image src="/logo.svg" alt="PAN Logo" fill className="object-contain p-1" />
                 </div>
                 <div>
                   <p

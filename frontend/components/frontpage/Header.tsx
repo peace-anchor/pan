@@ -208,7 +208,7 @@ export default function Header() {
           <div className="flex items-center justify-between h-16 md:h-[68px]">
             <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
               <div className="relative w-10 h-10 md:w-11 md:h-11 flex-shrink-0 overflow-hidden">
-                <Image src="/pan logo.svg" alt="Peace Anchor Network" fill className="object-contain" priority />
+                <Image src="/logo.svg" alt="Peace Anchor Network" fill className="object-contain" priority />
               </div>
               <div>
                 <p className="text-[#09145c] font-black text-[13px] md:text-[14px] tracking-[0.1em] uppercase leading-tight" style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif" }}>
