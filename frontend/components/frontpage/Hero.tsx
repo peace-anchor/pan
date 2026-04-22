@@ -13,14 +13,14 @@ const slides = [
     sub: "Dialogue-driven programs that protect civilians and open humanitarian corridors across hard-to-reach communities.",
   },
   {
-    image: "/police.jpg",
+    image: "/human.jpg",
     alt: "Humanitarian workers in the field",
     tag: "Humanitarian Access",
     headline: "Reaching Those the World Cannot Reach",
     sub: "Field-based interventions that improve checkpoint systems and dismantle barriers to essential services.",
   },
   {
-    image: "/police.jpg",
+    image: "/women.jpg",
     alt: "Women and youth empowerment",
     tag: "Civilian Protection",
     headline: "Every Community Deserves to Feel Safe",
@@ -121,15 +121,6 @@ export default function Hero() {
               className="flex flex-wrap gap-4 transition-all duration-500 delay-200"
               style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
             >
-              <Link
-                href="/our-work"
-                className="inline-flex items-center gap-2 bg-[#00a650] hover:bg-[#008c44] text-white font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
-              >
-                Discover Our Work
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </Link>
               <Link
                 href="/donate"
                 className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-sm px-7 py-3.5 rounded-full backdrop-blur-sm transition-all duration-200 active:scale-95"

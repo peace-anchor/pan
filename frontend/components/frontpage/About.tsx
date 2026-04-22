@@ -109,7 +109,7 @@ export default function About() {
           {/* Main image */}
           <div className="relative w-full h-80 md:h-96 rounded-3xl overflow-hidden shadow-xl">
             <Image
-              src="/police.jpg"
+              src="/community.jpg"
               alt="Community meeting"
               fill
               className="object-cover object-center"
@@ -154,7 +154,7 @@ export default function About() {
           <FadeIn delay={100}>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
               Peace Anchor Network (PAN) is a nationally rooted NGO operating across Somalia with a
-              mandate to promote peace, protect civilians, and enhance humanitarian access—particularly
+              mandate to promote peace, protect civilians, and enhance humanitarian access, particularly
               in hard-to-reach and underserved areas.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">

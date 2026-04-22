@@ -20,7 +20,7 @@ const navLinks = [
     href: "/ourwork",
     children: [
       { label: "Peacebuilding", href: "/ourwork/peace" },
-      { label: "Community Resilience", href: "/ourwork/comunity" },
+      { label: "Community Resilience", href: "/ourwork/community" },
       { label: "Youth & Women", href: "/ourwork/youth" },
       { label: "Conflict Resolution", href: "/ourwork/conflict" },
     ],
@@ -38,12 +38,7 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
-// ─────────────────────────────────────────────
-// Each nav item with children manages its own
-// open/close via a delay timeout so the cursor
-// can travel from the trigger into the panel
-// without the menu snapping shut.
-// ─────────────────────────────────────────────
+
 function NavItem({ link }: { link: (typeof navLinks)[0] }) {
   const [open, setOpen] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,9 +119,6 @@ function NavItem({ link }: { link: (typeof navLinks)[0] }) {
   );
 }
 
-// ─────────────────────────────────────────────
-// Main Header
-// ─────────────────────────────────────────────
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -151,7 +143,7 @@ export default function Header() {
       {/* ── TOP UTILITY BAR ── */}
       <div className="hidden lg:flex w-full bg-[#00a650] text-white text-sm justify-between items-center px-8 xl:px-16 py-2">
         <span className="tracking-wide font-light opacity-90">
-          Building lasting peace across Somalia — one community at a time.
+          Building lasting peace across Somalia, one community at a time.
         </span>
         <div className="flex items-center gap-6">
           <a href="mailto:info@peaceanchor.org" className="flex items-center gap-1.5 hover:opacity-75 transition-opacity">

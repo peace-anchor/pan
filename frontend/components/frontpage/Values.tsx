@@ -20,7 +20,7 @@ const coreValues = [
   {
     number: "02",
     title: "Human Dignity",
-    body: "Every person deserves dignity and respect — a principle underpinning all of PAN's interactions regardless of background.",
+    body: "Every person deserves dignity and respect. A principle underpinning all of PAN's interactions regardless of background.",
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7}
@@ -33,7 +33,7 @@ const coreValues = [
   {
     number: "03",
     title: "Accountability & Transparency",
-    body: "Open about activities, finances, and outcomes — rigorous accountability to beneficiaries, donors, and partners.",
+    body: "Open about activities, finances, and outcomes, rigorous accountability to beneficiaries, donors, and partners.",
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7}
@@ -72,7 +72,7 @@ const coreValues = [
   {
     number: "06",
     title: "Non-Violence",
-    body: "Committed to peaceful approaches in all work — promoting dialogue, negotiation, and reconciliation above all.",
+    body: "Committed to peaceful approaches in all work promoting dialogue, negotiation, and reconciliation above all.",
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7}
@@ -203,7 +203,7 @@ export default function Values() {
         {/* Background image */}
         <div className="absolute inset-0">
           <Image
-            src="/police.jpg"
+            src="/p.jpg"
             alt="Team in the field"
             fill className="object-cover object-center" sizes="100vw"
           />
@@ -230,7 +230,7 @@ export default function Values() {
             <blockquote className="text-white text-lg md:text-xl lg:text-2xl font-light leading-relaxed italic mb-8 max-w-3xl mx-auto"
               style={{ fontFamily: "'Georgia', serif" }}>
               PAN is committed to delivering transparent, accountable, and professional programming
-              that puts communities at the centre of every decision — grounded in ethical practice
+              that puts communities at the centre of every decision grounded in ethical practice
               and the belief that sustainable peace can only be achieved through community ownership
               and inclusive participation.
             </blockquote>
@@ -247,9 +247,9 @@ export default function Values() {
       {/* ── IMAGE GALLERY ROW ── */}
       <div className="grid grid-cols-3 h-48 md:h-64">
         {[
-          { src: "/police.jpg", alt: "Community engagement" },
-          { src: "/police.jpg", alt: "Field operations" },
-          { src: "/police.jpg", alt: "People of Somalia" },
+          { src: "/people.jpg", alt: "Community engagement" },
+          { src: "/engage2.jpg", alt: "Field operations" },
+          { src: "/engage.jpg", alt: "People of Somalia" },
         ].map((img) => (
           <div key={img.alt} className="relative overflow-hidden">
             <Image src={img.src} alt={img.alt} fill className="object-cover hover:scale-105 transition-transform duration-700" sizes="33vw" />

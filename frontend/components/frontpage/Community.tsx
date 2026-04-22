@@ -14,7 +14,7 @@ const programs = [
   {
     emoji: "💧",
     title: "WASH & Basic Services",
-    body: "Restoring access to clean water, sanitation, and hygiene infrastructure in underserved areas — the foundation of healthy, functioning communities.",
+    body: "Restoring access to clean water, sanitation, and hygiene infrastructure in underserved areas, the foundation of healthy, functioning communities.",
     color: "#2d6a9f",
     bg: "#deeaf8",
   },
@@ -87,13 +87,13 @@ export default function Community() {
               Resilience Built From Within, Not Imposed From Outside
             </h2>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-              PAN believes that the most durable resilience is the kind communities build for themselves. Our role is to provide the tools, resources, and technical expertise — but the vision, leadership, and ownership always belong to the communities we serve.
+              PAN believes that the most durable resilience is the kind communities build for themselves. Our role is to provide the tools, resources, and technical expertise, but the vision, leadership, and ownership always belong to the communities we serve.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-              In Somalia's complex and fragile environment, resilience is not just about surviving crises — it is about building the social capital, local institutions, and service systems that make communities less vulnerable to future shocks.
+              In Somalia's complex and fragile environment, resilience is not just about surviving crises, it is about building the social capital, local institutions, and service systems that make communities less vulnerable to future shocks.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed">
-              From restoring water points to rebuilding schools, from trauma healing to vocational skills — PAN's resilience programs treat every dimension of community wellbeing as interconnected.
+              From restoring water points to rebuilding schools, from trauma healing to vocational skills. PAN's resilience programs treat every dimension of community wellbeing as interconnected.
             </p>
           </FadeIn>
 
@@ -113,21 +113,21 @@ export default function Community() {
         <FadeIn delay={80} className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-4">
             <div className="relative h-52 rounded-2xl overflow-hidden shadow-md">
-              <Image src="/police.jpg"
+              <Image src="/aid.jpg"
                 alt="Community aid" fill className="object-cover" sizes="25vw" />
             </div>
             <div className="relative h-36 rounded-2xl overflow-hidden shadow-md">
-              <Image src="/police.jpg"
+              <Image src="/water.jpg"
                 alt="Water access" fill className="object-cover" sizes="25vw" />
             </div>
           </div>
           <div className="flex flex-col gap-4 mt-8">
             <div className="relative h-36 rounded-2xl overflow-hidden shadow-md">
-              <Image src="/police.jpg"
+              <Image src="/education.jpg"
                 alt="Education" fill className="object-cover" sizes="25vw" />
             </div>
             <div className="relative h-52 rounded-2xl overflow-hidden shadow-md">
-              <Image src="/police.jpg"
+              <Image src="/gather.jpg"
                 alt="Community gathering" fill className="object-cover" sizes="25vw" />
             </div>
           </div>

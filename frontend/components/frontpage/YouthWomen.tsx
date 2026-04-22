@@ -17,7 +17,7 @@ const programs = [
     tag: "Women",
     emoji: "⚖️",
     title: "Women in Peacebuilding",
-    body: "Structured inclusion of women in local peace committees, dialogue processes, and governance structures — because no sustainable peace is built without women at the table.",
+    body: "Structured inclusion of women in local peace committees, dialogue processes, and governance structures because no sustainable peace is built without women at the table.",
     color: "#c8780a",
     bg: "#fef3e2",
   },
@@ -83,22 +83,13 @@ export default function YouthWomen() {
         {/* Images */}
         <FadeIn delay={80} className="relative order-2 lg:order-1">
           <div className="relative w-full h-80 rounded-3xl overflow-hidden shadow-xl">
-            <Image src="/police.jpg"
+            <Image src="/wm.jpg"
               alt="Women in leadership" fill className="object-cover object-top" sizes="(max-width:1024px) 100vw, 50vw" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1a3d2b]/40 to-transparent" />
           </div>
           <div className="absolute -bottom-8 -right-4 w-44 h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl">
-            <Image src="/police.jpg"
+            <Image src="/yt.jpg"
               alt="Youth program" fill className="object-cover" sizes="180px" />
-          </div>
-          {/* Accent badge */}
-          <div className="absolute top-6 -left-4 bg-white rounded-2xl px-4 py-3 shadow-xl border border-gray-100">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#00a650]" />
-              <span className="text-xs font-black text-[#00a650] uppercase tracking-wider">Active Programs</span>
-            </div>
-            <p className="text-2xl font-black text-[#1a3d2b]">24+</p>
-            <p className="text-xs text-gray-500">Across Somalia</p>
           </div>
         </FadeIn>
 
@@ -114,10 +105,10 @@ export default function YouthWomen() {
               Those Most Affected by Conflict Must Lead Its Resolution
             </h2>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-              In Somalia, young people make up over 70% of the population — and women bear a disproportionate burden of conflict's consequences. Yet both groups are systematically excluded from the decisions that shape their futures.
+              In Somalia, young people make up over 70% of the population and women bear a disproportionate burden of conflict's consequences. Yet both groups are systematically excluded from the decisions that shape their futures.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-              PAN rejects this exclusion. Our youth and women programs are not add-ons — they are central to our peacebuilding strategy, because we know that peace built without the active agency of women and youth is not sustainable.
+              PAN rejects this exclusion. Our youth and women programs are not add-ons, they are central to our peacebuilding strategy, because we know that peace built without the active agency of women and youth is not sustainable.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed">
               From training female peace mediators to funding youth-led dialogue, every program is designed to shift power towards those who have the most at stake in a peaceful Somalia.
@@ -189,14 +180,14 @@ export default function YouthWomen() {
       {/* ── IMAGE PAIR ── */}
       <div className="grid grid-cols-2 h-56 md:h-72">
         <div className="relative overflow-hidden">
-          <Image src="/police.jpg"
+          <Image src="/women.jpg"
             alt="Women dialogue" fill className="object-cover hover:scale-105 transition-transform duration-700" sizes="50vw" />
           <div className="absolute inset-0 bg-[#1a3d2b]/40 flex items-end p-6">
             <span className="text-white font-bold text-sm" style={{ fontFamily: "'Georgia', serif" }}>Women Leading Dialogue</span>
           </div>
         </div>
         <div className="relative overflow-hidden">
-          <Image src="/police.jpg"
+          <Image src="/youth.jpg"
             alt="Youth program" fill className="object-cover hover:scale-105 transition-transform duration-700" sizes="50vw" />
           <div className="absolute inset-0 bg-[#1a3d2b]/40 flex items-end p-6">
             <span className="text-white font-bold text-sm" style={{ fontFamily: "'Georgia', serif" }}>Youth Building Somalia</span>

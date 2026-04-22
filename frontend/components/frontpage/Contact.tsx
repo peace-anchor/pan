@@ -107,7 +107,7 @@ export default function Contact() {
       {/* Hero image banner */}
       <div className="relative w-full h-64 md:h-80 lg:h-96 overflow-hidden">
         <Image
-          src="/police.jpg"
+          src="/peace.jpg"
           alt="Community gathering in Somalia"
           fill
           className="object-cover object-center"
@@ -124,7 +124,7 @@ export default function Contact() {
             Let's Build Peace Together
           </h2>
           <p className="text-white/80 mt-3 max-w-xl text-sm md:text-base font-light">
-            Whether you're a partner, donor, volunteer, or community member —
+            Whether you're a partner, donor, volunteer, or community member,
             your voice matters to us.
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function Contact() {
           {/* Large image */}
           <div className="relative w-full h-72 md:h-80 rounded-3xl overflow-hidden shadow-lg">
             <Image
-              src="/police.jpg"
+              src="/anchor.jpg"
               alt="Peace Anchor Network community work"
               fill
               className="object-cover object-center"
@@ -175,7 +175,7 @@ export default function Contact() {
                 className="text-white text-lg md:text-xl font-bold leading-snug"
                 style={{ fontFamily: "'Georgia', serif" }}
               >
-                "Peace is not the absence of conflict — it is the presence of
+                "Peace is not the absence of conflict. It is the presence of
                 justice."
               </p>
             </div>
@@ -185,7 +185,7 @@ export default function Contact() {
           <div className="grid grid-cols-2 gap-4">
             <div className="relative h-44 rounded-2xl overflow-hidden shadow-md">
               <Image
-                src="/police.jpg"
+                src="/outreach.jpg"
                 alt="Community outreach"
                 fill
                 className="object-cover object-top"
@@ -194,7 +194,7 @@ export default function Contact() {
             </div>
             <div className="relative h-44 rounded-2xl overflow-hidden shadow-md">
               <Image
-                src="/police.jpg"
+                src="/emp.jpg"
                 alt="Youth empowerment"
                 fill
                 className="object-cover object-center"

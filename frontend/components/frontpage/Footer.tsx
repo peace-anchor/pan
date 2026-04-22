@@ -17,11 +17,10 @@ const footerLinks = [
   {
     heading: "Our Work",
     links: [
-      { label: "Peacebuilding", href: "/our-work/peacebuilding" },
-      { label: "Civilian Protection", href: "/our-work/protection" },
-      { label: "Community Resilience", href: "/our-work/resilience" },
-      { label: "Youth & Women", href: "/our-work/youth-women" },
-      { label: "Conflict Resolution", href: "/our-work/conflict-resolution" },
+      { label: "Peacebuilding", href: "/ourwork/peace" },
+      { label: "Community Resilience", href: "/ourwork/community" },
+      { label: "Youth & Women", href: "/ourwork/youth" },
+      { label: "Conflict Resolution", href: "/ourwork/conflict" },
     ],
   },
   {

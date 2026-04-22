@@ -8,7 +8,7 @@ const pillars = [
   {
     icon: "🕊️",
     title: "Dialogue Facilitation",
-    body: "PAN convenes structured dialogues between conflicting parties, community elders, and security actors — creating safe spaces where grievances are heard and negotiated peacefully.",
+    body: "PAN convenes structured dialogues between conflicting parties, community elders, and security actors creating safe spaces where grievances are heard and negotiated peacefully.",
   },
   {
     icon: "🤝",
@@ -23,12 +23,12 @@ const pillars = [
   {
     icon: "📊",
     title: "Field Evidence Generation",
-    body: "Systematic data collection from hard-to-reach areas informs programming for PAN and its partners — ensuring decisions are grounded in real community realities.",
+    body: "Systematic data collection from hard-to-reach areas informs programming for PAN and its partners ensuring decisions are grounded in real community realities.",
   },
   {
     icon: "🏘️",
     title: "Local Peace Structures",
-    body: "Supporting and strengthening existing community-based peace architectures — including clan councils and women's networks — to sustain peace between interventions.",
+    body: "Supporting and strengthening existing community-based peace architectures including clan councils and women's networks to sustain peace between interventions.",
   },
   {
     icon: "🚶",
@@ -68,29 +68,25 @@ export default function Peacebuilding() {
             Peace Through Dialogue, Protection Through Presence
           </h2>
           <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-            Peace Anchor Network's peacebuilding programs go beyond statements and seminars. We are present in the most difficult operating environments — negotiating at checkpoints, sitting in clan dialogue circles, and documenting protection violations that the world rarely sees.
+            Peace Anchor Network's peacebuilding programs go beyond statements and seminars. We are present in the most difficult operating environments negotiating at checkpoints, sitting in clan dialogue circles, and documenting protection violations that the world rarely sees.
           </p>
           <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
             Our model integrates three inseparable dimensions: creating safe spaces for dialogue, facilitating physical access for aid and displaced persons, and generating field evidence that holds all parties to account.
           </p>
           <p className="text-gray-600 text-[15px] leading-relaxed">
-            We operate with strict neutrality — accepted by communities, security actors, and armed groups alike — because our commitment is to people, not politics.
+            We operate with strict neutrality — accepted by communities, security actors, and armed groups alike because our commitment is to people, not politics.
           </p>
         </FadeIn>
 
         {/* Stacked images */}
         <FadeIn delay={100} className="relative">
           <div className="relative w-full h-80 md:h-96 rounded-3xl overflow-hidden shadow-xl">
-            <Image src="/police.jpg"
+            <Image src="/peace.jpg"
               alt="Field peacebuilders" fill className="object-cover object-center" sizes="(max-width:1024px) 100vw, 50vw" />
           </div>
           <div className="absolute -bottom-8 -left-4 w-44 h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl">
             <Image src="/police.jpg"
               alt="Humanitarian workers" fill className="object-cover" sizes="180px" />
-          </div>
-          <div className="absolute top-6 -right-4 bg-[#fff200] text-[#1a3d2b] rounded-2xl px-4 py-3 shadow-lg text-center">
-            <p className="text-2xl font-black leading-none">28+</p>
-            <p className="text-xs font-bold mt-0.5">Years of<br />Experience</p>
           </div>
         </FadeIn>
       </div>
@@ -142,7 +138,7 @@ export default function Peacebuilding() {
             Support Peacebuilding in Somalia
           </h3>
           <p className="text-gray-500 text-sm mb-8 max-w-lg mx-auto">
-            Your partnership — financial or operational — directly funds dialogue sessions, checkpoint reform, and protection monitoring in Somalia's most fragile communities.
+            Your partnership, financial or operational directly funds dialogue sessions, checkpoint reform, and protection monitoring in Somalia's most fragile communities.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/donate" className="inline-flex items-center gap-2 bg-[#00a650] hover:bg-[#008c44] text-white font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-200 shadow-md">

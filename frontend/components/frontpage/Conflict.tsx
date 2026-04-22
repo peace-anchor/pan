@@ -8,13 +8,13 @@ const stages = [
   {
     step: "01",
     title: "Conflict Analysis",
-    body: "Rigorous mapping of conflict dynamics, actors, triggers, and local capacities for peace — ensuring interventions are built on evidence, not assumptions.",
+    body: "Rigorous mapping of conflict dynamics, actors, triggers, and local capacities for peace ensuring interventions are built on evidence, not assumptions.",
     icon: "🔍",
   },
   {
     step: "02",
     title: "Stakeholder Engagement",
-    body: "Identifying and engaging all parties to the conflict — community leaders, clan elders, women's groups, youth, security actors, and diaspora — to build a broad peace coalition.",
+    body: "Identifying and engaging all parties to the conflict, community leaders, clan elders, women's groups, youth, security actors, and diaspora to build a broad peace coalition.",
     icon: "🤝",
   },
   {
@@ -26,7 +26,7 @@ const stages = [
   {
     step: "04",
     title: "Agreement & Commitment",
-    body: "Documenting and witnessing peace agreements, ceasefires, and reconciliation declarations — with accountability mechanisms built in from the start.",
+    body: "Documenting and witnessing peace agreements, ceasefires, and reconciliation declarations with accountability mechanisms built in from the start.",
     icon: "📜",
   },
   {
@@ -48,7 +48,7 @@ const mechanisms = [
   {
     icon: "🌐",
     title: "Inter-Clan Mediation",
-    body: "Neutral mediation between clans and sub-clans in land disputes, resource conflicts, and historical grievances — with equal representation and voice for all parties.",
+    body: "Neutral mediation between clans and sub-clans in land disputes, resource conflicts, and historical grievances  with equal representation and voice for all parties.",
     color: "#2d6a9f",
     bg: "#deeaf8",
   },
@@ -99,7 +99,7 @@ export default function Conflict() {
               Conflict Ends When People Feel Heard, Not Just Managed
             </h2>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
-              PAN's conflict resolution work is grounded in the conviction that lasting resolution cannot be imposed — it must emerge from within communities themselves. External mediators can facilitate, but only communities can resolve.
+              PAN's conflict resolution work is grounded in the conviction that lasting resolution cannot be imposed, it must emerge from within communities themselves. External mediators can facilitate, but only communities can resolve.
             </p>
             <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
               Somalia's conflicts are complex, layered, and deeply historical. PAN approaches each one with rigorous analysis, deep local knowledge, and the cultural fluency to navigate clan dynamics, religious dimensions, and political interests simultaneously.
@@ -113,11 +113,11 @@ export default function Conflict() {
         {/* Photos */}
         <FadeIn delay={100} className="relative">
           <div className="relative w-full h-80 md:h-96 rounded-3xl overflow-hidden shadow-xl">
-            <Image src="/police.jpg"
+            <Image src="/mediation.jpg"
               alt="Mediation session" fill className="object-cover object-center" sizes="(max-width:1024px) 100vw, 50vw" />
           </div>
           <div className="absolute -bottom-8 -left-4 w-44 h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl">
-            <Image src="/police.jpg"
+            <Image src="/field.jpg"
               alt="Field mediators" fill className="object-cover" sizes="180px" />
           </div>
           <div className="absolute top-6 -right-4 bg-white rounded-2xl px-5 py-4 shadow-xl border border-gray-100 text-center">
@@ -203,7 +203,7 @@ export default function Conflict() {
           alt="Somalia horizon" fill className="object-cover object-center" sizes="100vw" />
         <div className="absolute inset-0 bg-[#1a3d2b]/78 flex flex-col items-center justify-center px-6 text-center gap-5">
           <p className="text-white text-xl md:text-3xl font-bold max-w-2xl" style={{ fontFamily: "'Georgia', serif" }}>
-            "We don't choose sides. We choose peace — and we stay until it holds."
+            "We don't choose sides. We choose peace and we stay until it holds."
           </p>
           <div className="flex items-center gap-2">
             <div className="h-px w-10 bg-[#fff200]" />
