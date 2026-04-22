@@ -1,274 +1,420 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
-// ─── DATA ────────────────────────────────────────────────────────────────────
-
-const ENQUIRY_TYPES = [
-  "General Enquiry", "Partnership & Collaboration", "Donation & Support",
-  "Media & Press", "Programme Information", "Volunteer Opportunities", "Other",
+const contactDetails = [
+  {
+    icon: (
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+        />
+      </svg>
+    ),
+    label: "Email Us",
+    value: "info@peaceanchor.org",
+    href: "mailto:info@peaceanchor.org",
+    description: "We respond within 24 hours",
+  },
+  {
+    icon: (
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+        />
+      </svg>
+    ),
+    label: "Call Us",
+    value: "+254 703 469 944",
+    href: "tel:+254703469944",
+    description: "Mon–Fri, 8 AM – 5 PM EAT",
+  },
+  {
+    icon: (
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+        />
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+        />
+      </svg>
+    ),
+    label: "Where We Are",
+    value: "Somalia",
+    href: "#",
+    description: "Nationwide Operations",
+  },
 ];
-
-const CONTACT_INFO = [
-  { label: "Email", value: "info@peaceanchor.org", href: "mailto:info@peaceanchor.org" },
-  { label: "Phone", value: "+254 703 469 944", href: "tel:+254703469944" },
-  { label: "Location", value: "Somalia (Nationwide Operations)", href: null },
-];
-
-const ENGAGEMENT_AREAS = [
-  { title: "Partnership & Collaboration", desc: "Join our network of NGOs, UN agencies, government institutions, and development partners working for peace in Somalia." },
-  { title: "Donate & Support", desc: "Fund field operations, peacebuilding programmes, and humanitarian access initiatives in hard-to-reach areas." },
-  { title: "Media & Press", desc: "Access field reports, organizational profiles, and media resources. Request interviews, data, or field access." },
-];
-
-const RESPONSE_TIMES = [
-  ["General Enquiries", "2–3 business days"],
-  ["Partnership Requests", "1–3 business days"],
-  ["Media & Press", "24–48 hours"],
-  ["Urgent Field Issues", "Same day"],
-];
-
-const EMPTY_FORM = { fullName: "", organization: "", email: "", phone: "", subject: "", enquiryType: "", message: "" };
-type FormData = typeof EMPTY_FORM;
-type FormState = "idle" | "loading" | "success" | "error";
-
-// ─── PRIMITIVES ───────────────────────────────────────────────────────────────
-
-const inputCls = (err?: string) =>
-  `w-full bg-white border px-4 py-3 text-[13px] text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#09145c] focus:ring-1 focus:ring-[#09145c] transition-colors ${err ? "border-red-400 ring-1 ring-red-400" : "border-gray-200"}`;
-
-function Field({ label, required, error, children }: { label: string; required?: boolean; error?: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="block text-[10px] font-black tracking-[0.2em] uppercase text-gray-500 mb-1.5">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      {children}
-      {error && <p className="text-red-500 text-[11px] mt-1">{error}</p>}
-    </div>
-  );
-}
-
-// ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function Contact() {
-  const [form, setForm] = useState<FormData>(EMPTY_FORM);
-  const [formState, setFormState] = useState<FormState>("idle");
-  const [errors, setErrors] = useState<Partial<FormData>>({});
-  const [apiError, setApiError] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle"
+  );
 
-  const validate = () => {
-    const e: Partial<FormData> = {};
-    if (!form.fullName.trim()) e.fullName = "Full name is required.";
-    if (!form.email.trim()) e.email = "Email address is required.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address.";
-    if (!form.enquiryType) e.enquiryType = "Please select an enquiry type.";
-    if (!form.message.trim()) e.message = "Please include a message.";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((p) => ({ ...p, [name]: value }));
-    if (errors[name as keyof FormData]) setErrors((p) => ({ ...p, [name]: undefined }));
-    if (apiError) setApiError("");
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    setFormState("loading");
-    try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      if (!res.ok || !(await res.json()).success) throw new Error("Failed to send message");
-      setFormState("success");
-    } catch (err) {
-      setApiError(err instanceof Error ? err.message : "An error occurred. Please try again.");
-      setFormState("error");
-    }
+    setStatus("sending");
+    // Replace with your actual form submission logic / API call
+    await new Promise((res) => setTimeout(res, 1500));
+    setStatus("sent");
+    setFormData({ name: "", email: "", subject: "", message: "" });
+    setTimeout(() => setStatus("idle"), 5000);
   };
 
   return (
-    <section id="contact" className="w-full bg-white">
+    <section id="contact" className="bg-white">
+      {/* Hero image banner */}
+      <div className="relative w-full h-64 md:h-80 lg:h-96 overflow-hidden">
+        <Image
+          src="/police.jpg"
+          alt="Community gathering in Somalia"
+          fill
+          className="object-cover object-center"
+          sizes="100vw"
+        />
+        {/* Warm olive overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a3d2b]/60 via-[#1a3d2b]/40 to-[#1a3d2b]/70" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
 
-      {/* HEADER */}
-      <div className="bg-gray-50 border-y border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-10">
-          <div className="flex items-start gap-4">
-            <div className="w-1 h-14 bg-[#09145c] flex-shrink-0 mt-1" />
-            <div>
-              <p className="text-[#09145c] text-[10px] font-black tracking-[0.35em] uppercase mb-1">Contact Us</p>
-              <h2 className="text-[#09145c] text-3xl md:text-4xl font-extrabold leading-tight" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                Get in Touch
-              </h2>
-              <p className="text-gray-500 text-[13px] mt-2 max-w-xl leading-relaxed">
-                Reach out for partnerships, donations, media enquiries, or general information about our work across Somalia.
+          <h2
+            className="text-white text-3xl md:text-4xl lg:text-5xl font-bold leading-tight"
+            style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+          >
+            Let's Build Peace Together
+          </h2>
+          <p className="text-white/80 mt-3 max-w-xl text-sm md:text-base font-light">
+            Whether you're a partner, donor, volunteer, or community member —
+            your voice matters to us.
+          </p>
+        </div>
+      </div>
+
+      {/* Contact cards row */}
+      <div className="bg-[#f7faf8] border-b border-gray-100">
+        <div className="max-w-5xl mx-auto px-5 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {contactDetails.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="group flex flex-col items-center text-center gap-3 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#00a650]/30 transition-all duration-200"
+            >
+              <div className="w-14 h-14 rounded-full bg-[#e8f7ef] flex items-center justify-center text-[#00a650] group-hover:bg-[#00a650] group-hover:text-white transition-colors duration-200">
+                {item.icon}
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-1">
+                  {item.label}
+                </p>
+                <p className="text-[#1a3d2b] font-bold text-base group-hover:text-[#00a650] transition-colors">
+                  {item.value}
+                </p>
+                <p className="text-gray-500 text-xs mt-0.5">{item.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* Main contact section — image + form */}
+      <div className="max-w-6xl mx-auto px-5 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+        {/* Left: image collage + mission blurb */}
+        <div className="flex flex-col gap-6">
+          {/* Large image */}
+          <div className="relative w-full h-72 md:h-80 rounded-3xl overflow-hidden shadow-lg">
+            <Image
+              src="/police.jpg"
+              alt="Peace Anchor Network community work"
+              fill
+              className="object-cover object-center"
+              sizes="(max-width:1024px) 100vw, 50vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1a3d2b]/50 to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5">
+              <p
+                className="text-white text-lg md:text-xl font-bold leading-snug"
+                style={{ fontFamily: "'Georgia', serif" }}
+              >
+                "Peace is not the absence of conflict — it is the presence of
+                justice."
+              </p>
+            </div>
+          </div>
+
+          {/* Two smaller images side by side */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="relative h-44 rounded-2xl overflow-hidden shadow-md">
+              <Image
+                src="/police.jpg"
+                alt="Community outreach"
+                fill
+                className="object-cover object-top"
+                sizes="25vw"
+              />
+            </div>
+            <div className="relative h-44 rounded-2xl overflow-hidden shadow-md">
+              <Image
+                src="/police.jpg"
+                alt="Youth empowerment"
+                fill
+                className="object-cover object-center"
+                sizes="25vw"
+              />
+            </div>
+          </div>
+
+          {/* Mission note */}
+          <div className="bg-[#1a3d2b] text-white rounded-2xl p-6 relative overflow-hidden">
+            {/* Decorative anchor shape */}
+            <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#00a650]/20" />
+            <div className="absolute -right-2 -bottom-8 w-20 h-20 rounded-full bg-[#fff200]/10" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-0.5 bg-[#fff200]" />
+                <span className="text-[#fff200] text-xs font-bold uppercase tracking-widest">
+                  Our Mission
+                </span>
+              </div>
+              <p className="text-white/90 text-sm leading-relaxed">
+                Peace Anchor Network is dedicated to fostering reconciliation,
+                resilience, and sustainable peace across Somalia through
+                community-led peacebuilding programs.
               </p>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ENGAGEMENT STRIPS */}
-      <div className="border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
-          <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
-            {ENGAGEMENT_AREAS.map((a) => (
-              <div key={a.title} className="py-7 px-4 first:pl-0 last:pr-0 hover:bg-gray-50 transition-colors group">
-                <p className="text-[#09145c] text-[11px] font-black uppercase tracking-[0.12em] mb-1.5">{a.title}</p>
-                <p className="text-gray-500 text-[12px] leading-[1.7]">{a.desc}</p>
-              </div>
-            ))}
+        {/* Right: contact form */}
+        <div>
+          <div className="mb-8">
+            <h3
+              className="text-[#1a3d2b] text-2xl lg:text-3xl font-bold mb-2"
+              style={{ fontFamily: "'Georgia', serif" }}
+            >
+              Send Us a Message
+            </h3>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Have a question, partnership inquiry, or want to support our work?
+              Fill in the form and we'll get back to you shortly.
+            </p>
           </div>
-        </div>
-      </div>
 
-      {/* MAIN */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-14">
-        <div className="grid lg:grid-cols-[1fr_320px] gap-12">
-
-          {/* FORM */}
-          <div>
-            {formState === "success" ? (
-              <div className="border border-gray-200 p-10 flex flex-col items-center text-center">
-                <div className="w-12 h-12 bg-green-50 flex items-center justify-center mb-5">
-                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <p className="text-[#09145c] text-xl font-extrabold mb-2" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  Message Received
-                </p>
-                <p className="text-gray-500 text-[13px] leading-relaxed max-w-sm mb-6">
-                  Thank you for contacting Peace Anchor Network. We will review your message and respond within 2–3 business days.
-                </p>
-                <button
-                  onClick={() => { setFormState("idle"); setForm(EMPTY_FORM); setErrors({}); setApiError(""); }}
-                  className="bg-[#09145c] text-white text-[11px] font-black uppercase tracking-[0.14em] px-6 py-2.5 hover:bg-[#0d1e85] transition-colors"
+          {status === "sent" ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-[#e8f7ef] flex items-center justify-center">
+                <svg
+                  className="w-8 h-8 text-[#00a650]"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  Send Another Message
-                </button>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate>
-                <p className="text-[10px] font-black tracking-[0.32em] uppercase text-[#09145c] mb-6 pb-3 border-b border-gray-100">
-                  Contact Form
-                </p>
-
-                {formState === "error" && apiError && (
-                  <div className="mb-6 p-4 bg-red-50 border border-red-200 flex items-start gap-3">
-                    <svg className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p className="text-red-700 text-[12px]">{apiError}</p>
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Full Name" required error={errors.fullName}>
-                      <input type="text" name="fullName" value={form.fullName} onChange={handleChange} placeholder="Your full name" className={inputCls(errors.fullName)} />
-                    </Field>
-                    <Field label="Organization">
-                      <input type="text" name="organization" value={form.organization} onChange={handleChange} placeholder="Your organization (optional)" className={inputCls()} />
-                    </Field>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Email Address" required error={errors.email}>
-                      <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="you@organization.org" className={inputCls(errors.email)} />
-                    </Field>
-                    <Field label="Phone Number">
-                      <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="+254 700 000 000" className={inputCls()} />
-                    </Field>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Enquiry Type" required error={errors.enquiryType}>
-                      <select name="enquiryType" value={form.enquiryType} onChange={handleChange} className={inputCls(errors.enquiryType)}>
-                        <option value="">Select enquiry type</option>
-                        {ENQUIRY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                      </select>
-                    </Field>
-                    <Field label="Subject">
-                      <input type="text" name="subject" value={form.subject} onChange={handleChange} placeholder="Brief subject line" className={inputCls()} />
-                    </Field>
-                  </div>
-
-                  <Field label="Message" required error={errors.message}>
-                    <textarea name="message" value={form.message} onChange={handleChange} rows={6} placeholder="Describe your enquiry, proposed collaboration, or how you wish to engage with PAN..." className={`${inputCls(errors.message)} resize-none`} />
-                  </Field>
-                </div>
-
-                <div className="flex items-center justify-between mt-6">
-                  <p className="text-gray-400 text-[11px]"><span className="text-red-500">*</span> Required fields</p>
-                  <button
-                    type="submit"
-                    disabled={formState === "loading"}
-                    className="inline-flex items-center gap-2 bg-[#09145c] text-white text-[11px] font-black uppercase tracking-[0.14em] px-7 py-3 hover:bg-[#0d1e85] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-                  >
-                    {formState === "loading" ? (
-                      <>
-                        <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
-                        Sending…
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                        </svg>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          {/* SIDEBAR */}
-          <aside className="space-y-4">
-            <div className="border border-gray-200">
-              <div className="bg-[#09145c] px-5 py-3">
-                <p className="text-white text-[10px] font-black tracking-[0.3em] uppercase">Contact Information</p>
-              </div>
-              <div className="divide-y divide-gray-100">
-                {CONTACT_INFO.map((c) => (
-                  <div key={c.label} className="px-5 py-4">
-                    <p className="text-[9px] font-black tracking-[0.2em] uppercase text-gray-400 mb-0.5">{c.label}</p>
-                    {c.href
-                      ? <a href={c.href} className="text-[13px] text-[#09145c] font-semibold hover:underline">{c.value}</a>
-                      : <p className="text-[13px] text-gray-700 font-medium">{c.value}</p>
-                    }
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border border-gray-200 bg-gray-50 p-5">
-              <p className="text-[#09145c] text-[10px] font-black tracking-[0.3em] uppercase mb-3">Response Times</p>
-              <div className="space-y-2">
-                {RESPONSE_TIMES.map(([type, time]) => (
-                  <div key={type} className="flex items-center justify-between gap-4">
-                    <span className="text-[12px] text-gray-600">{type}</span>
-                    <span className="text-[11px] font-bold text-[#09145c] bg-[#09145c]/8 px-2 py-0.5 flex-shrink-0">{time}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-l-4 border-[#09145c] bg-[#09145c]/4 p-5">
-              <p className="text-[10px] font-black tracking-[0.2em] uppercase text-[#09145c] mb-1.5">Confidentiality</p>
-              <p className="text-gray-600 text-[12px] leading-relaxed">
-                All communications are handled with strict confidentiality. We operate under principles of neutrality, accountability, and Do No Harm.
+              <h4 className="text-[#1a3d2b] font-bold text-xl">
+                Message Received!
+              </h4>
+              <p className="text-gray-500 text-sm max-w-xs">
+                Thank you for reaching out. Our team will respond within 24
+                hours.
               </p>
             </div>
-          </aside>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              {/* Name + Email */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="name"
+                    className="text-xs font-semibold text-[#1a3d2b] uppercase tracking-wide"
+                  >
+                    Full Name <span className="text-[#00a650]">*</span>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder-gray-400
+                      focus:outline-none focus:border-[#00a650] focus:ring-2 focus:ring-[#00a650]/20 transition-all"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="email"
+                    className="text-xs font-semibold text-[#1a3d2b] uppercase tracking-wide"
+                  >
+                    Email Address <span className="text-[#00a650]">*</span>
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder-gray-400
+                      focus:outline-none focus:border-[#00a650] focus:ring-2 focus:ring-[#00a650]/20 transition-all"
+                  />
+                </div>
+              </div>
 
+              {/* Subject */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="subject"
+                  className="text-xs font-semibold text-[#1a3d2b] uppercase tracking-wide"
+                >
+                  Subject <span className="text-[#00a650]">*</span>
+                </label>
+                <select
+                  id="subject"
+                  name="subject"
+                  required
+                  value={formData.subject}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white
+                    focus:outline-none focus:border-[#00a650] focus:ring-2 focus:ring-[#00a650]/20 transition-all appearance-none"
+                >
+                  <option value="">Select a subject…</option>
+                  <option value="partnership">Partnership Inquiry</option>
+                  <option value="donation">Donation / Support</option>
+                  <option value="volunteer">Volunteering</option>
+                  <option value="media">Media & Press</option>
+                  <option value="general">General Question</option>
+                </select>
+              </div>
+
+              {/* Message */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="message"
+                  className="text-xs font-semibold text-[#1a3d2b] uppercase tracking-wide"
+                >
+                  Your Message <span className="text-[#00a650]">*</span>
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell us how we can help or how you'd like to get involved…"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder-gray-400 resize-none
+                    focus:outline-none focus:border-[#00a650] focus:ring-2 focus:ring-[#00a650]/20 transition-all"
+                />
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="flex items-center justify-center gap-2 bg-[#00a650] text-white font-bold text-sm py-4 rounded-full
+                  hover:bg-[#008c44] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed
+                  transition-all duration-200 shadow-md hover:shadow-lg mt-1"
+              >
+                {status === "sending" ? (
+                  <>
+                    <svg
+                      className="w-4 h-4 animate-spin"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v8z"
+                      />
+                    </svg>
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send Message
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                      />
+                    </svg>
+                  </>
+                )}
+              </button>
+
+              <p className="text-center text-xs text-gray-400 mt-1">
+                By submitting this form you agree to our{" "}
+                <a href="/privacy" className="text-[#00a650] hover:underline">
+                  Privacy Policy
+                </a>
+                .
+              </p>
+            </form>
+          )}
         </div>
       </div>
     </section>

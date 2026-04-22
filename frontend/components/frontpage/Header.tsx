@@ -4,174 +4,143 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+const navLinks = [
+  { label: "Home", href: "/" },
+  {
+    label: "About Us",
+    href: "/about",
+    children: [
+      { label: "Our Story", href: "/about/story" },
+      { label: "Core Values", href: "/values" },
+      { label: "Team", href: "/about/team" },
+    ],
+  },
+  {
+    label: "Our Work",
+    href: "/ourwork",
+    children: [
+      { label: "Peacebuilding", href: "/ourwork/peace" },
+      { label: "Community Resilience", href: "/ourwork/comunity" },
+      { label: "Youth & Women", href: "/ourwork/youth" },
+      { label: "Conflict Resolution", href: "/ourwork/conflict" },
+    ],
+  },
+  { label: "Where We Work", href: "/where-we-work" },
+  { label: "Projects", href: "/projects" },
+  {
+    label: "Resources",
+    href: "/resources",
+    children: [
+      { label: "News & Stories", href: "/resources/news" },
+      { label: "Gallery", href: "/resources/gallery" },
+    ],
+  },
+  { label: "Contact", href: "/contact" },
+];
 
-function DonateModal({ onClose }: { onClose: () => void }) {
-  const [copied, setCopied] = useState(false);
+// ─────────────────────────────────────────────
+// Each nav item with children manages its own
+// open/close via a delay timeout so the cursor
+// can travel from the trigger into the panel
+// without the menu snapping shut.
+// ─────────────────────────────────────────────
+function NavItem({ link }: { link: (typeof navLinks)[0] }) {
+  const [open, setOpen] = useState(false);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText("2749648392739264");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const open_menu = () => {
+    if (timeout.current) clearTimeout(timeout.current);
+    setOpen(true);
+  };
+  const close_menu = () => {
+    timeout.current = setTimeout(() => setOpen(false), 150);
   };
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [onClose]);
+  useEffect(() => () => { if (timeout.current) clearTimeout(timeout.current); }, []);
+
+  if (!link.children) {
+    return (
+      <Link
+        href={link.href}
+        className="flex items-center px-3 xl:px-4 py-2 text-sm font-medium text-[#2d2d2d] rounded-md
+          transition-colors duration-200 hover:text-[#00a650] hover:bg-green-50"
+      >
+        {link.label}
+      </Link>
+    );
+  }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-[#09145c]/50 backdrop-blur-sm" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative bg-white w-full max-w-md shadow-2xl animate-[fadeSlideUp_0.25s_ease_forwards]">
-        {/* Top accent bar */}
-        <div className="h-[4px] bg-[#09145c]" />
-
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center text-gray-400 hover:text-[#09145c] transition-colors"
-          aria-label="Close"
+    <div
+      className="relative"
+      onMouseEnter={open_menu}
+      onMouseLeave={close_menu}
+    >
+      {/* Trigger button */}
+      <button
+        className={`flex items-center gap-1 px-3 xl:px-4 py-2 text-sm font-medium rounded-md
+          transition-colors duration-200 hover:text-[#00a650] hover:bg-green-50 ${
+          open ? "text-[#00a650] bg-green-50" : "text-[#2d2d2d]"
+        }`}
+      >
+        {link.label}
+        <svg
+          className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          fill="none" stroke="currentColor" viewBox="0 0 24 24"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
 
-        <div className="px-8 pt-7 pb-8">
-          {/* Header */}
-          <div className="mb-6">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#c8922a] mb-1">Support Our Mission</p>
-            <h2 className="text-[#09145c] font-black text-[22px] uppercase tracking-[0.08em] leading-tight" style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif" }}>
-              Donate to<br />Peace Anchor Network
-            </h2>
-          </div>
+      {/* Invisible bridge — no gap means no accidental close */}
+      {open && (
+        <div className="absolute left-0 top-full w-full h-3 z-50" />
+      )}
 
-          {/* Account Details Card */}
-          <div className="bg-gray-50 border border-gray-200 mb-6">
-            <div className="h-[2px] bg-[#09145c]/10" />
-            <div className="px-5 py-5 space-y-4">
-
-              {/* Account Name */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.24em] text-gray-400 mb-0.5">Account Name</p>
-                  <p className="text-[13px] font-bold text-[#09145c] tracking-wide">Peace Anchor Network</p>
-                </div>
-                <div className="w-6 h-6 bg-[#09145c]/6 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <svg className="w-3 h-3 text-[#09145c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </div>
-              </div>
-
-              <div className="border-t border-gray-200" />
-
-              {/* Bank */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.24em] text-gray-400 mb-0.5">Bank</p>
-                  <p className="text-[13px] font-bold text-[#09145c] tracking-wide"> Coming soon...</p>
-                </div>
-                <div className="w-6 h-6 bg-[#09145c]/6 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <svg className="w-3 h-3 text-[#09145c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                  </svg>
-                </div>
-              </div>
-
-              <div className="border-t border-gray-200" />
-
-              {/* Visa Account Number */}
-              <div>
-                <p className="text-[9px] font-black uppercase tracking-[0.24em] text-gray-400 mb-2">Visa Account Number</p>
-                <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 px-4 py-3">
-                  <p className="text-[15px] font-black text-[#09145c] tracking-[0.2em] font-mono">
-                    
-                  </p>
-                  <button
-                    onClick={handleCopy}
-                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-[#c8922a] hover:text-[#09145c] transition-colors flex-shrink-0"
-                  >
-                    {copied ? (
-                      <>
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                        Copy
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Thank You Note */}
-          <div className="border-l-[3px] border-[#c8922a] pl-4 py-1">
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#c8922a] mb-1.5">A Note of Gratitude</p>
-            <p className="text-[12px] text-gray-500 leading-relaxed">
-              Every contribution no matter the size, brings us closer to peace, dignity, and
-              lasting change for communities in Somalia. Your generosity fuels our work on the
-              ground and gives hope to those who need it most. On behalf of the entire Peace
-              Anchor Network family, <span className="text-[#09145c] font-bold">Thank You 💖</span>.
-            </p>
-          </div>
+      {/* Dropdown panel */}
+      <div
+        className={`absolute top-[calc(100%+4px)] left-0 w-52 bg-white rounded-xl shadow-xl border border-gray-100
+          overflow-hidden z-50 transition-all duration-200 origin-top ${
+          open
+            ? "opacity-100 scale-y-100 pointer-events-auto"
+            : "opacity-0 scale-y-95 pointer-events-none"
+        }`}
+      >
+        <div className="py-2">
+          {link.children.map((child) => (
+            <Link
+              key={child.label}
+              href={child.href}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#3d3d3d] hover:bg-green-50
+                hover:text-[#00a650] transition-colors duration-150 group/item"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00a650] opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0" />
+              {child.label}
+            </Link>
+          ))}
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes fadeSlideUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </div>
   );
 }
 
+// ─────────────────────────────────────────────
+// Main Header
+// ─────────────────────────────────────────────
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [latestOpen, setLatestOpen] = useState(false);
-  const [mobileLatestOpen, setMobileLatestOpen] = useState(false);
-  const [donateOpen, setDonateOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    if (mobileOpen || donateOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [mobileOpen, donateOpen]);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setLatestOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
+      if (window.innerWidth >= 1024) { setMobileOpen(false); setMobileExpanded(null); }
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -179,153 +148,162 @@ export default function Header() {
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-white transition-shadow duration-300 ${
-          scrolled ? "shadow-[0_2px_12px_rgba(9,20,92,0.10)]" : "border-b border-gray-200"
-        }`}
-      >
-        {/* Top identity bar */}
-        <div className="bg-[#09145c] text-white hidden md:block">
-          <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex items-center justify-between h-8">
-            <span className="text-[10px] font-bold tracking-[0.28em] uppercase text-white/60">
-              Peace Anchor Network — Somalia
-            </span>
-            <div className="flex items-center gap-5">
-              <a href="mailto:info@peaceanchor.org" className="text-white/55 hover:text-white text-[10px] tracking-wide transition-colors duration-150 flex items-center gap-1.5">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                info@peaceanchor.org
-              </a>
-              <a href="tel:+254703469944" className="text-white/55 hover:text-white text-[10px] tracking-wide transition-colors duration-150 flex items-center gap-1.5">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                +254 703 469 944
-              </a>
-            </div>
-          </div>
+      {/* ── TOP UTILITY BAR ── */}
+      <div className="hidden lg:flex w-full bg-[#00a650] text-white text-sm justify-between items-center px-8 xl:px-16 py-2">
+        <span className="tracking-wide font-light opacity-90">
+          Building lasting peace across Somalia — one community at a time.
+        </span>
+        <div className="flex items-center gap-6">
+          <a href="mailto:info@peaceanchor.org" className="flex items-center gap-1.5 hover:opacity-75 transition-opacity">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            info@peaceanchor.org
+          </a>
+          <a href="tel:+254703469944" className="flex items-center gap-1.5 hover:opacity-75 transition-opacity">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            +254 703 469 944
+          </a>
         </div>
+      </div>
 
-        {/* Main nav bar */}
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
-          <div className="flex items-center justify-between h-16 md:h-[68px]">
-            <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-              <div className="relative w-10 h-10 md:w-11 md:h-11 flex-shrink-0 overflow-hidden">
-                <Image src="/logo.svg" alt="Peace Anchor Network" fill className="object-contain" priority />
-              </div>
-              <div>
-                <p className="text-[#09145c] font-black text-[13px] md:text-[14px] tracking-[0.1em] uppercase leading-tight" style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif" }}>
-                  Peace Anchor Network
-                </p>
-                <p className="text-gray-400 text-[9px] tracking-[0.28em] uppercase font-semibold">PAN · Somalia</p>
-              </div>
+      {/* ── MAIN NAV ── */}
+      <header className={`sticky top-0 z-50 w-full bg-white transition-shadow duration-300 ${scrolled ? "shadow-md" : "shadow-sm"}`}>
+        <div className="flex items-center justify-between px-5 lg:px-8 xl:px-16 py-3 lg:py-4">
+
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-3 flex-shrink-0">
+            <div className="relative w-12 h-12 lg:w-14 lg:h-14">
+              <Image src="/logo.svg" alt="Peace Anchor Network Logo" fill className="object-contain" priority />
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="font-bold text-[#1a3d2b] text-base lg:text-lg tracking-tight"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+                Peace Anchor
+              </span>
+              <span className="text-[#00a650] text-xs lg:text-sm font-semibold tracking-widest uppercase">
+                Network
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop nav */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+            {navLinks.map((link) => (
+              <NavItem key={link.label} link={link} />
+            ))}
+          </nav>
+
+          {/* Donate CTA + hamburger */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/donate"
+              className="hidden lg:inline-flex items-center gap-2 bg-[#00a650] text-white text-sm font-semibold px-5 py-2.5 rounded-full
+                hover:bg-[#008c44] active:scale-95 transition-all duration-200 shadow-sm hover:shadow-md"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              Donate
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center h-full">
-              <Link href="/about" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 first:border-l group">
-                Who We Are
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
-              </Link>
-
-              <Link href="/#what-we-do" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
-                What We Do
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
-              </Link>
-
-              <Link href="/#where-we-work" className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-gray-600 hover:text-[#09145c] transition-colors border-r border-gray-100 group">
-                Where We Work
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#09145c] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
-              </Link>
-
-              {/* Donate — opens modal */}
-              <button
-                onClick={() => setDonateOpen(true)}
-                className="relative h-full flex items-center px-5 text-[12px] font-bold uppercase tracking-[0.1em] text-[#c8922a] hover:text-[#09145c] transition-colors border-r border-gray-100 group"
-              >
-                Donate
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#c8922a] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left" />
-              </button>
-
-              <div className="ml-5">
-                <Link href="/contact" className="bg-[#09145c] text-white text-[11px] font-black uppercase tracking-[0.14em] px-5 py-2.5 hover:bg-[#0d1e85] transition-colors">
-                  Get Involved
-                </Link>
-              </div>
-            </nav>
-
-            {/* Mobile hamburger button */}
             <button
-              className="md:hidden z-[60] w-9 h-9 flex flex-col items-center justify-center gap-[5px] hover:bg-gray-100 transition-colors rounded relative"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
+              className="lg:hidden flex flex-col justify-center items-center w-10 h-10 rounded-lg hover:bg-gray-100 transition-colors gap-1.5"
             >
-              <span className={`block w-5 h-[2px] bg-[#09145c] rounded-full transition-all duration-300 ${mobileOpen ? "rotate-45 translate-y-[7px]" : ""}`} />
-              <span className={`block w-5 h-[2px] bg-[#09145c] rounded-full transition-all duration-300 ${mobileOpen ? "opacity-0 scale-x-0" : ""}`} />
-              <span className={`block w-5 h-[2px] bg-[#09145c] rounded-full transition-all duration-300 ${mobileOpen ? "-rotate-45 -translate-y-[7px]" : ""}`} />
+              <span className={`block h-0.5 w-6 bg-[#1a3d2b] rounded-full transition-all duration-300 ${mobileOpen ? "rotate-45 translate-y-2" : ""}`} />
+              <span className={`block h-0.5 w-6 bg-[#1a3d2b] rounded-full transition-all duration-300 ${mobileOpen ? "opacity-0" : ""}`} />
+              <span className={`block h-0.5 w-6 bg-[#1a3d2b] rounded-full transition-all duration-300 ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`} />
             </button>
           </div>
         </div>
 
-        {/* MOBILE SIDEBAR MODAL */}
-        <div className={`md:hidden fixed inset-0 z-[55] transition-opacity duration-300 ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
-          {/* Overlay/Backdrop */}
-          <div className="absolute inset-0 bg-[#09145c]/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+        {/* Accent gradient line */}
+        <div className="h-0.5 w-full bg-gradient-to-r from-[#00a650] via-[#fff200] to-[#00a650]" />
 
-          {/* Sidebar Panel */}
-          <div className={`absolute top-0 right-0 w-[280px] h-full bg-white shadow-2xl transition-transform duration-300 ease-in-out ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}>
-            <div className="flex flex-col h-full">
-              {/* Sidebar Header */}
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <span className="text-[10px] font-black text-[#09145c] uppercase tracking-widest">Navigation</span>
-              </div>
-
-              {/* Sidebar Links */}
-              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2">
-                <Link href="/about" className="block py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-gray-700 hover:text-[#09145c]" onClick={() => setMobileOpen(false)}>
-                  Who We Are
-                </Link>
-
-                <div className="border-t border-gray-100 pt-2">
-                  <Link href="/about#what-we-do" className="block py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-gray-700 hover:text-[#09145c]" onClick={() => setMobileOpen(false)}>
-                    What We Do
-                  </Link>
-                </div>
-
-                <div className="border-t border-gray-100 pt-2">
-                  <Link href="/where-we-work" className="block py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-gray-700 hover:text-[#09145c]" onClick={() => setMobileOpen(false)}>
-                    Where We Work
-                  </Link>
-                </div>
-
-                {/* Donate — opens modal from mobile sidebar */}
-                <div className="border-t border-gray-100 pt-2">
-                  <button
-                    className="block w-full text-left py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-[#c8922a] hover:text-[#09145c]"
-                    onClick={() => { setMobileOpen(false); setDonateOpen(true); }}
-                  >
-                    Donate
-                  </button>
-                </div>
-              </div>
-
-              {/* Sidebar Footer */}
-              <div className="p-6 bg-gray-50 border-t border-gray-100">
-                <Link href="/contact" className="block w-full text-center bg-[#09145c] text-white text-[12px] font-black uppercase tracking-[0.14em] py-4 shadow-lg active:scale-95 transition-all" onClick={() => setMobileOpen(false)}>
-                  Get Involved
-                </Link>
-                <div className="mt-6 flex flex-col gap-2 opacity-60">
-                  <a href="mailto:info@peaceanchor.org" className="text-[10px] font-bold uppercase tracking-wider text-[#09145c]">info@peaceanchor.org</a>
-                  <a href="tel:+254703469944" className="text-[10px] font-bold uppercase tracking-wider text-[#09145c]">+254 703 469 944</a>
-                </div>
-              </div>
+        {/* ── MOBILE MENU ── */}
+        <div className={`lg:hidden overflow-hidden transition-all duration-300 bg-white ${mobileOpen ? "max-h-[90vh] overflow-y-auto" : "max-h-0"}`}>
+          <nav className="flex flex-col px-5 pt-3 pb-6 gap-1">
+            {/* Contact info */}
+            <div className="flex flex-col gap-2 mb-4 p-3 bg-green-50 rounded-xl">
+              <a href="mailto:info@peaceanchor.org" className="flex items-center gap-2 text-xs text-[#00a650] font-medium">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                info@peaceanchor.org
+              </a>
+              <a href="tel:+254703469944" className="flex items-center gap-2 text-xs text-[#00a650] font-medium">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                +254 703 469 944
+              </a>
             </div>
-          </div>
+
+            {navLinks.map((link) => (
+              <div key={link.label}>
+                {link.children ? (
+                  <>
+                    <button
+                      onClick={() => setMobileExpanded((v) => v === link.label ? null : link.label)}
+                      className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-[#1a3d2b] rounded-xl hover:bg-green-50 transition-colors"
+                    >
+                      {link.label}
+                      <svg className={`w-4 h-4 text-[#00a650] transition-transform duration-200 ${mobileExpanded === link.label ? "rotate-180" : ""}`}
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    <div className={`overflow-hidden transition-all duration-200 ${mobileExpanded === link.label ? "max-h-60" : "max-h-0"}`}>
+                      <div className="pl-4 pb-1 flex flex-col gap-0.5">
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.label}
+                            href={child.href}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#555] hover:text-[#00a650] hover:bg-green-50 rounded-lg transition-colors"
+                          >
+                            <span className="w-1 h-1 rounded-full bg-[#00a650] flex-shrink-0" />
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <Link
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center px-4 py-3 text-sm font-semibold text-[#1a3d2b] rounded-xl hover:bg-green-50 hover:text-[#00a650] transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                )}
+              </div>
+            ))}
+
+            <Link
+              href="/donate"
+              onClick={() => setMobileOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 bg-[#00a650] text-white text-sm font-bold py-3.5 rounded-full hover:bg-[#008c44] transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              Donate Now
+            </Link>
+          </nav>
         </div>
       </header>
-
-      {/* Spacer to prevent content overlap */}
-      <div className="h-16 md:h-[100px]" />
-
-      {/* Donate Modal */}
-      {donateOpen && <DonateModal onClose={() => setDonateOpen(false)} />}
     </>
   );
 }

@@ -1,545 +1,307 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
-
-const TABS = ["Overview", "Background", "Programs", "Objectives", "Beneficiaries", "Governance", "Values"] as const;
-type Tab = (typeof TABS)[number];
-
-const CHALLENGES = [
-  ["01", "Complex Humanitarian Environment", "Somalia faces prolonged conflict, political fragility, and limited service delivery—particularly acute in remote areas."],
-  ["02", "Civilian Risk", "Civilians face insecurity, restricted movement, and limited access to healthcare, education, and protection."],
-  ["03", "Hard-to-Reach Areas", "Remote communities remain disproportionately underserved due to logistics, insecurity, and limited humanitarian presence."],
-  ["04", "Checkpoint Barriers", "Inconsistent checkpoint procedures restrict mobility and create protection risks that reduce community trust in authorities."],
-  ["05", "Explosive Hazards", "Landmines and UXO pose serious threats in rural and conflict-affected areas, impeding safe movement and livelihoods."],
-  ["06", "Data Gaps", "Unreliable data in remote areas hinders effective planning, leading to misallocated resources and unaddressed needs."],
-  ["07", "Trust Deficits", "Weak relations between communities and security forces reduce cooperation and undermine peacebuilding efforts."],
-  ["08", "Community Resilience", "Despite these challenges, Somali communities demonstrate resilience PAN channels into structured peacebuilding."],
+const approaches = [
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6}
+          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
+    title: "Community-Centered",
+    body: "Programs designed with active community participation, ensuring relevance and local ownership at every stage.",
+    color: "#00a650",
+    bg: "#e8f7ef",
+  },
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6}
+          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    ),
+    title: "Conflict-Sensitive",
+    body: "All interventions are assessed for potential conflict impacts. PAN ensures activities do no harm.",
+    color: "#1a7a4a",
+    bg: "#d4f0e4",
+  },
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6}
+          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    ),
+    title: "Data-Driven",
+    body: "Field data collection and analysis inform programming decisions and resource allocation.",
+    color: "#c8a600",
+    bg: "#fdf8dc",
+  },
+  {
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6}
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+    ),
+    title: "Adaptive",
+    body: "Methods are continuously adapted to dynamic, high-risk environments for safe, effective delivery.",
+    color: "#2d6a9f",
+    bg: "#deeaf8",
+  },
 ];
 
-const PROGRAMS = [
-  { id: "01", title: "Peacebuilding & Conflict Resolution", summary: "Facilitating inclusive dialogue platforms and mediation processes that address root causes of conflict and build community-owned peace.", details: ["Inclusive community dialogue forums", "Structured mediation between conflicting parties", "Capacity building for local peace committees", "Early warning and conflict prevention mechanisms", "Cross-community reconciliation initiatives"] },
-  { id: "02", title: "Civilian Protection", summary: "Deploying field-based protection systems and monitoring to safeguard civilians—particularly women, children, and IDPs—in high-risk environments.", details: ["Protection monitoring and incident documentation", "Safe corridors for displaced populations", "Training security actors on protection principles", "Referral pathways linking individuals to services", "Gender-sensitive programming for women and girls"] },
-  { id: "03", title: "Humanitarian Access Facilitation", summary: "Engaging armed actors and communities to negotiate safe, predictable delivery of humanitarian assistance in hard-to-reach areas.", details: ["Negotiated access agreements with authorities", "Checkpoint engagement and management support", "Coordination with humanitarian clusters", "Humanitarian principles promotion", "Access monitoring and reporting"] },
-  { id: "04", title: "Service Delivery in Hard-to-Reach Areas", summary: "Reaching communities inaccessible to traditional actors through local networks, adaptive programming, and sustained field presence.", details: ["Field presence in conflict-affected communities", "Mobile service delivery teams for remote operations", "Adaptive programming in high-risk environments", "Linkages between communities and service providers", "Community-based delivery mechanisms"] },
-  { id: "05", title: "Data Collection & Analysis", summary: "Generating timely, reliable evidence from remote environments to inform programming and support evidence-based decision-making by partners.", details: ["Primary data collection from conflict-affected areas", "Needs assessments and vulnerability mapping", "Real-time situation monitoring and reporting", "Data sharing with humanitarian clusters", "Capacity building for community data collectors"] },
-  { id: "06", title: "Community Engagement & Dialogue", summary: "Empowering IDPs, women, youth, and elders to identify priorities, contribute solutions, and take ownership of peacebuilding processes.", details: ["Community consultations and participatory assessments", "Youth and women's engagement in peacebuilding", "Elder and traditional leader dialogue forums", "Public awareness campaigns on rights and safety", "Beneficiary feedback and accountability mechanisms"] },
-  { id: "07", title: "Trust-Building: Security & Communities", summary: "Fostering cooperation and reducing tensions between security forces and civilian communities through structured training and sustained engagement.", details: ["Joint forums for security actors and community leaders", "Training on humanitarian principles", "De-escalation and emotional intelligence skills", "Community feedback channels on security conduct", "Sustained relationship-building for long-term trust"] },
-  { id: "08", title: "Mine Action Support", summary: "Conducting explosive hazard risk education and community-based reporting to reduce civilian casualties from landmines and UXO.", details: ["Risk education in contaminated areas", "Community-based explosive hazard reporting", "Coordination with mine action operators", "Survivor assistance and referral pathways", "Safe behavior promotion and awareness"] },
+const values = [
+  { label: "Neutrality", icon: "⚖️" },
+  { label: "Accountability", icon: "📋" },
+  { label: "Do No Harm", icon: "🕊️" },
+  { label: "Inclusivity", icon: "🤝" },
 ];
 
-const OBJECTIVES = [
-  ["SO1", "Inclusive Peacebuilding", "Strengthen peacebuilding through inclusive dialogue and mediation processes."],
-  ["SO2", "Civilian Protection Systems", "Enhance civilian protection systems in high-risk and underserved areas."],
-  ["SO3", "Safe Movement", "Improve safe movement by addressing checkpoint barriers and best practices."],
-  ["SO4", "Humanitarian Access", "Facilitate timely, safe, and coordinated delivery of assistance."],
-  ["SO5", "Expanded Service Delivery", "Expand services in hard-to-reach areas for marginalized communities."],
-  ["SO6", "Evidence-Based Programming", "Conduct data collection in remote environments to support programming."],
-  ["SO7", "Community-Security Trust", "Build trust through structured engagement, training, and joint forums."],
-  ["SO8", "Accountability & Standards", "Promote accountability and best practices among all actors."],
-  ["SO9", "Explosive Hazard Risk Reduction", "Reduce explosive hazard risks through awareness and reporting."],
-  ["SO10", "Resilience & Early Warning", "Strengthen community resilience and early warning systems."],
-];
-
-const BENEFICIARIES = [
-  { group: "Security Forces & Checkpoint Personnel", approach: "Specialized training in humanitarian principles, civilian protection, de-escalation, and professional conduct.", outcomes: ["Improved civilian-security relations", "Reduced checkpoint incidents", "Enhanced professional standards"] },
-  { group: "Internally Displaced Persons (IDPs)", approach: "Direct protection, access facilitation, and services. Engaged through forums and empowered to participate in decisions.", outcomes: ["Improved access to services", "Enhanced protection mechanisms", "Strengthened resilience"] },
-  { group: "Women & Girls", approach: "Gender-sensitive programming ensuring meaningful participation, protection from GBV, and access to services.", outcomes: ["Increased leadership in peace processes", "Enhanced GBV protection", "Economic empowerment"] },
-  { group: "Youth", approach: "Engaged as peace agents. Provided with skills, platforms, and opportunities to contribute to conflict prevention.", outcomes: ["Reduced armed group recruitment", "Strengthened community cohesion", "Improved livelihoods"] },
-  { group: "Elders & Traditional Leaders", approach: "Key mediators in dialogue forums. Traditional leadership structures integrated into peacebuilding architecture.", outcomes: ["Culturally grounded peacebuilding", "Community-owned conflict resolution", "Strengthened governance"] },
-  { group: "Host Communities", approach: "Supported to manage displacement pressures while maintaining social cohesion through services and dialogue.", outcomes: ["Reduced inter-community tensions", "Improved resource management", "Sustained social cohesion"] },
-];
-
-const GOVERNANCE = [
-  ["Board of Directors", "Strategic Oversight", "Provides governance accountability and organizational direction ensuring PAN operates per its mandate and donor requirements."],
-  ["Executive Director", "Operational Leadership", "Leads overall operations, represents the organization externally, and ensures effective implementation of strategic objectives."],
-  ["Programs Department", "Program Implementation", "Designs, implements, and monitors all field projects aligned with organizational strategy and donor frameworks."],
-  ["Operations Department", "Field Operations", "Supports logistics, security, and field operations for safe delivery of interventions across all areas."],
-  ["Finance & Administration", "Resource Management", "Manages financial resources, compliance, and procurement in accordance with international standards."],
-  ["Field Teams", "Direct Delivery", "Deliver interventions on the ground, maintain community relationships, and monitor impact across Somalia."],
-];
-
-const VALUES = [
-  ["Neutrality & Impartiality", "Assistance solely on the basis of need, without discrimination by nationality, race, religion, or political affiliation."],
-  ["Human Dignity", "Every person deserves dignity and respect — a principle underpinning all of PAN's interactions regardless of background."],
-  ["Accountability & Transparency", "Open about activities, finances, and outcomes — rigorous accountability to beneficiaries, donors, and partners."],
-  ["Community Ownership", "Sustainable change requires communities to drive the process. Programs are co-designed with active participation."],
-  ["Collaboration & Partnership", "Partnerships with communities, governments, UN agencies, NGOs, and development partners to maximize impact."],
-  ["Non-Violence", "Committed to peaceful approaches in all work — promoting dialogue, negotiation, and reconciliation above all."],
-  ["Do No Harm", "Thorough conflict analysis and impact assessments ensure activities never inadvertently harm the communities served."],
-];
-
-// ─── SHARED PRIMITIVES ────────────────────────────────────────────────────────
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[9px] font-black tracking-[0.4em] uppercase text-[#09145c] mb-6 pb-2 border-b border-gray-100">
-    {children}
-  </p>
-);
-
-const NumBadge = ({ n }: { n: string }) => (
-  <span className="w-9 h-9 bg-[#09145c] text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">
-    {n}
-  </span>
-);
-
-const Sidebar = ({ children }: { children: React.ReactNode }) => (
-  <aside className="space-y-4">{children}</aside>
-);
-
-const SideCard = ({ dark, label, children }: { dark?: boolean; label: string; children: React.ReactNode }) => (
-  <div className={dark ? "bg-[#09145c] p-6" : "border border-gray-200 p-6 bg-gray-50"}>
-    <p className={`text-[9px] font-black tracking-[0.35em] uppercase mb-3 ${dark ? "text-white/50" : "text-[#09145c]"}`}>{label}</p>
-    {children}
-  </div>
-);
-
-// ─── COMPONENT ───────────────────────────────────────────────────────────────
-
-export default function About() {
-  const [tab, setTab] = useState<Tab>("Overview");
-  const [openProgram, setOpenProgram] = useState<string | null>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
+// Simple fade-in-up hook
+function useFadeIn() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    tabsRef.current
-      ?.querySelector("[data-active='true']")
-      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, [tab]);
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
+  return { ref, visible };
+}
+
+function FadeIn({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const { ref, visible } = useFadeIn();
   return (
-    <section className="w-full bg-white">
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(28px)",
+        transition: `opacity 0.65s ease ${delay}ms, transform 0.65s ease ${delay}ms`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
-      {/* HEADER */}
-      <div className="border-y border-gray-200 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-12">
-          <div className="flex items-start gap-5">
-            <div className="w-1.5 h-20 bg-[#09145c] flex-shrink-0 mt-1" />
-            <div>
-              <p className="text-[#09145c] text-[10px] font-black tracking-[0.4em] uppercase mb-2">
-                About the Organization
-              </p>
-              <h2 className="text-[#09145c] text-3xl md:text-[2.6rem] font-extrabold leading-tight mb-3" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                Peace Anchor Network
-              </h2>
-              <p className="text-gray-500 text-[14px] leading-relaxed max-w-2xl">
-                A nationally rooted NGO operating across Somalia to promote peace, protect civilians, and enhance humanitarian access in hard-to-reach and underserved communities.
-              </p>
-            </div>
+export default function About() {
+  return (
+    <section id="about" className="bg-white overflow-hidden">
+
+      {/* ── WHO WE ARE ── */}
+      <div className="max-w-6xl mx-auto px-5 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+        {/* Images */}
+        <FadeIn className="relative">
+          {/* Main image */}
+          <div className="relative w-full h-80 md:h-96 rounded-3xl overflow-hidden shadow-xl">
+            <Image
+              src="/police.jpg"
+              alt="Community meeting"
+              fill
+              className="object-cover object-center"
+              sizes="(max-width:1024px) 100vw, 50vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1a3d2b]/40 to-transparent" />
           </div>
-        </div>
-      </div>
 
-      {/* TABS */}
-      <div className="border-b border-gray-200 bg-white sticky top-[100px] z-30 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
-          <div ref={tabsRef} className="flex overflow-x-auto scrollbar-hide">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                data-active={tab === t}
-                onClick={() => setTab(t)}
-                className={`flex-shrink-0 px-5 py-4 text-[11px] font-black uppercase tracking-[0.14em] border-b-[3px] transition-colors duration-150 whitespace-nowrap ${
-                  tab === t
-                    ? "border-[#09145c] text-[#09145c]"
-                    : "border-transparent text-gray-400 hover:text-[#09145c]"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+          {/* Overlapping second image */}
+          <div className="absolute -bottom-8 -right-4 md:right-0 w-44 h-44 md:w-52 md:h-52 rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
+            <Image
+              src="/police.jpg"
+              alt="Field operations"
+              fill
+              className="object-cover object-center"
+              sizes="220px"
+            />
           </div>
-        </div>
-      </div>
 
-      {/* PANELS */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-14">
-
-        {/* ── OVERVIEW ── */}
-        {tab === "Overview" && (
-          <div className="space-y-14">
-
-            <div className="grid lg:grid-cols-[1fr_340px] gap-10">
-              <div>
-                <SectionLabel>Executive Summary</SectionLabel>
-                <div className="space-y-4" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  {[
-                    "Peace Anchor Network (PAN) is a nationally rooted NGO operating across Somalia with a mandate to promote peace, protect civilians, and enhance humanitarian access—particularly in hard-to-reach and underserved areas.",
-                    "At the core of PAN's approach is the integration of dialogue-driven peacebuilding with field-based interventions: facilitating safe movement, improving checkpoint systems, and addressing structural barriers that hinder access to essential services.",
-                    "PAN generates field evidence that informs programming for partners, while community engagement ensures local ownership at every stage. Guided by neutrality, accountability, and Do No Harm, PAN delivers sustainable, inclusive interventions contributing to long-term peace in Somalia.",
-                  ].map((p, i) => (
-                    <p key={i} className="text-gray-600 text-[14px] leading-[1.95]">{p}</p>
-                  ))}
-                </div>
-              </div>
-
-              <Sidebar>
-                <div className="border border-gray-200">
-                  <div className="bg-[#09145c] px-5 py-3">
-                    <p className="text-white text-[10px] font-black tracking-[0.3em] uppercase">Quick Facts</p>
-                  </div>
-                  <div className="divide-y divide-gray-100">
-                    {[
-                      ["Type", "Non-Governmental Organization"],
-                      ["Coverage", "Nationwide — All Somalia Regions"],
-                      ["Focus", "Hard-to-Reach & Underserved Areas"],
-                      ["Approach", "Community-Centered, Conflict-Sensitive"],
-                      ["Partners", "UN Agencies, NGOs, Government, Donors"],
-                      ["Principles", "Neutrality · Accountability · Do No Harm"],
-                    ].map(([label, value]) => (
-                      <div key={label} className="px-5 py-3">
-                        <p className="text-[9px] font-black tracking-[0.2em] uppercase text-gray-400">{label}</p>
-                        <p className="text-[12px] text-gray-700 font-semibold mt-0.5">{value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <Link href="/contact" className="flex items-center justify-between bg-[#09145c] text-white px-5 py-4 group hover:bg-[#0d1e85] transition-colors">
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em]">Partner With PAN</p>
-                    <p className="text-white/50 text-[11px] mt-0.5">Contact us to collaborate</p>
-                  </div>
-                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </Sidebar>
-            </div>
-
-            {/* Vision & Mission */}
-            <div>
-              <SectionLabel>Vision & Mission</SectionLabel>
-              <div className="grid sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200">
-                <div className="bg-[#09145c] p-8">
-                  <p className="text-white/40 text-[9px] font-black tracking-[0.35em] uppercase mb-3">Our Vision</p>
-                  <p className="text-white text-[15px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                    A peaceful, secure, and accessible Somalia where civilians are protected, communities and security actors trust one another, and all people can move freely without fear.
-                  </p>
-                </div>
-                <div className="bg-white p-8">
-                  <p className="text-[#09145c] text-[9px] font-black tracking-[0.35em] uppercase mb-3">Our Mission</p>
-                  <p className="text-gray-700 text-[15px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                    To promote sustainable peace, strengthen civilian protection, and enhance safe humanitarian access by delivering services in hard-to-reach areas and building trust between communities and security actors.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Approach */}
-            <div>
-              <SectionLabel>Implementation Approach</SectionLabel>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200 border border-gray-200">
-                {[
-                  ["Community-Centered", "Programs designed with active community participation, ensuring relevance and local ownership at every stage."],
-                  ["Conflict-Sensitive", "All interventions are assessed for potential conflict impacts. PAN ensures activities do no harm."],
-                  ["Data-Driven", "Field data collection and analysis inform programming decisions and resource allocation."],
-                  ["Adaptive", "Methods are continuously adapted to dynamic, high-risk environments for safe, effective delivery."],
-                ].map(([title, desc]) => (
-                  <div key={title} className="bg-white p-6 hover:bg-gray-50 transition-colors group">
-                    <div className="w-5 h-5 bg-[#09145c] mb-4" />
-                    <p className="text-[#09145c] text-[11px] font-black uppercase tracking-[0.14em] mb-2">{title}</p>
-                    <p className="text-gray-500 text-[12px] leading-[1.75]">{desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+          {/* Stats chip */}
+          <div className="absolute top-6 -right-4 md:right-0 bg-[#00a650] text-white rounded-2xl px-5 py-4 shadow-lg text-center">
+            <p className="text-3xl font-black leading-none">18+</p>
+            <p className="text-xs font-semibold opacity-90 mt-0.5 leading-tight">Regions<br/>Reached</p>
           </div>
-        )}
+        </FadeIn>
 
-        {/* ── BACKGROUND ── */}
-        {tab === "Background" && (
-          <div className="grid lg:grid-cols-[1fr_320px] gap-10">
-            <div>
-              <SectionLabel>Somalia's Humanitarian & Security Landscape</SectionLabel>
-              <p className="text-gray-600 text-[14px] leading-[1.9] mb-8" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                PAN was established to address interconnected challenges by working directly in underserved areas, strengthening systems, and building trust between stakeholders through integrated, community-driven, and data-informed approaches.
-              </p>
-              <div className="border border-gray-200 divide-y divide-gray-100">
-                {CHALLENGES.map(([num, title, body]) => (
-                  <div key={num} className="flex items-start gap-4 p-5 hover:bg-gray-50 transition-colors">
-                    <NumBadge n={num} />
-                    <div>
-                      <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.1em] mb-1">{title}</p>
-                      <p className="text-gray-600 text-[13px] leading-[1.8]">{body}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+        {/* Text */}
+        <div className="pt-10 lg:pt-0">
+          <FadeIn>
+            <div className="flex items-center gap-3 mb-5">
+              <div className="h-0.5 w-10 bg-[#00a650]" />
+              <span className="text-[#00a650] text-xs font-bold uppercase tracking-widest">Our Story</span>
             </div>
+            <h3
+              className="text-[#1a3d2b] text-2xl md:text-3xl font-bold leading-snug mb-5"
+              style={{ fontFamily: "'Georgia', serif" }}
+            >
+              Nationally Rooted, Field-Proven, Community-Led
+            </h3>
+          </FadeIn>
 
-            <Sidebar>
-              <SideCard dark label="Why PAN Was Founded">
-                <p className="text-white/80 text-[13px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  Founded to address persistent gaps in service delivery, access constraints, and protection risks affecting the most vulnerable populations — filling critical voids left by systemic barriers in hard-to-reach areas.
-                </p>
-              </SideCard>
-              <SideCard label="Geographic Scope">
-                <p className="text-gray-600 text-[13px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  Nationwide across Somalia, with focus on high-risk, conflict-affected, and hard-to-reach areas including rural communities, border zones, and areas affected by active conflict or explosive hazard contamination.
-                </p>
-              </SideCard>
-              <SideCard label="Long-Term Impact Vision">
-                <p className="text-gray-600 text-[13px] leading-[1.75]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  A Somalia where civilians move safely, institutions are trusted, and communities are resilient — reducing risks, strengthening cooperation, and contributing to sustainable, community-owned peace.
-                </p>
-              </SideCard>
-            </Sidebar>
-          </div>
-        )}
-
-        {/* ── PROGRAMS ── */}
-        {tab === "Programs" && (
-          <div>
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <SectionLabel>Core Program Areas</SectionLabel>
-                <p className="text-gray-500 text-[13px] max-w-xl">Eight integrated program areas addressing the interconnected challenges facing Somali communities.</p>
-              </div>
-              <p className="text-[11px] text-gray-400 font-bold uppercase tracking-[0.15em] flex-shrink-0">{PROGRAMS.length} Programs</p>
-            </div>
-            <div className="border border-gray-200 divide-y divide-gray-200">
-              {PROGRAMS.map((p) => {
-                const isOpen = openProgram === p.id;
-                return (
-                  <div key={p.id} className="bg-white">
-                    <button
-                      className="w-full flex items-start gap-4 p-5 hover:bg-gray-50 transition-colors text-left"
-                      onClick={() => setOpenProgram(isOpen ? null : p.id)}
-                    >
-                      <NumBadge n={p.id} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-4">
-                          <p className="text-[#09145c] text-[13px] font-black uppercase tracking-[0.1em]">{p.title}</p>
-                          <svg className={`w-4 h-4 text-gray-400 flex-shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </div>
-                        <p className="text-gray-500 text-[13px] leading-[1.75] mt-1.5">{p.summary}</p>
-                      </div>
-                    </button>
-                    <div className={`overflow-hidden transition-all duration-300 ${isOpen ? "max-h-96" : "max-h-0"}`}>
-                      <div className="px-5 pb-6 pl-[60px]">
-                        <p className="text-[#09145c] text-[10px] font-black tracking-[0.25em] uppercase mb-3">Key Activities</p>
-                        <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-                          {p.details.map((d) => (
-                            <div key={d} className="flex items-start gap-2">
-                              <span className="w-1 h-1 bg-[#09145c] flex-shrink-0 mt-2" />
-                              <p className="text-gray-600 text-[12px] leading-[1.7]">{d}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ── OBJECTIVES ── */}
-        {tab === "Objectives" && (
-          <div className="grid lg:grid-cols-[1fr_300px] gap-10">
-            <div>
-              <SectionLabel>Strategic Objectives</SectionLabel>
-              <p className="text-gray-500 text-[13px] mb-8 max-w-xl">Ten strategic objectives guiding all programming, partnerships, and field interventions across Somalia.</p>
-              <div className="border border-gray-200 divide-y divide-gray-100">
-                {OBJECTIVES.map(([num, title, body]) => (
-                  <div key={num} className="flex items-start gap-4 p-5 hover:bg-gray-50 transition-colors">
-                    <NumBadge n={num} />
-                    <div>
-                      <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.1em] mb-1">{title}</p>
-                      <p className="text-gray-600 text-[13px] leading-[1.8]">{body}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Sidebar>
-              <div className="border border-gray-200">
-                <div className="bg-[#09145c] px-5 py-3">
-                  <p className="text-white text-[10px] font-black tracking-[0.3em] uppercase">Strategic Focus Areas</p>
-                </div>
-                <div className="divide-y divide-gray-100">
-                  {[
-                    ["Peace & Security", "SO1, SO7"],
-                    ["Protection", "SO2, SO9"],
-                    ["Access & Delivery", "SO3, SO4, SO5"],
-                    ["Evidence & Systems", "SO6, SO8, SO10"],
-                  ].map(([label, refs]) => (
-                    <div key={label} className="px-5 py-4">
-                      <p className="text-[10px] font-black tracking-[0.2em] uppercase text-[#09145c] mb-1">{label}</p>
-                      <p className="text-[12px] text-gray-500">{refs}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="border-l-4 border-[#09145c] bg-[#09145c]/4 p-5">
-                <p className="text-[10px] font-black tracking-[0.2em] uppercase text-[#09145c] mb-2">Accountability</p>
-                <p className="text-gray-600 text-[12px] leading-relaxed">All objectives are tracked through a rigorous results framework with measurable indicators and independent monitoring.</p>
-              </div>
-            </Sidebar>
-          </div>
-        )}
-
-        {/* ── BENEFICIARIES ── */}
-        {tab === "Beneficiaries" && (
-          <div>
-            <SectionLabel>Target Beneficiaries</SectionLabel>
-            <p className="text-gray-500 text-[13px] max-w-2xl mb-8">PAN adopts a dual-target approach, engaging both security actors and civilian populations to build the trust essential for lasting peace.</p>
-
-            <div className="grid sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200 mb-10">
-              <div className="bg-[#09145c] p-7">
-                <p className="text-white/40 text-[9px] font-black tracking-[0.35em] uppercase mb-3">Security Actors</p>
-                <p className="text-white text-[14px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  Security forces and checkpoint personnel receive specialized training in humanitarian principles, civilian protection, and professional conduct — building institutional capacity for trust-based security governance.
-                </p>
-              </div>
-              <div className="bg-white p-7">
-                <p className="text-[#09145c] text-[9px] font-black tracking-[0.35em] uppercase mb-3">Civilian Populations</p>
-                <p className="text-gray-700 text-[14px] leading-[1.8]" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                  Communities including IDPs, women, youth, elders, and local leaders are empowered through dialogue forums and direct service delivery to own peacebuilding processes.
-                </p>
-              </div>
-            </div>
-
-            <div className="border border-gray-200 divide-y divide-gray-200">
-              {BENEFICIARIES.map((b, i) => (
-                <div key={b.group} className="grid lg:grid-cols-[260px_1fr_200px] divide-y lg:divide-y-0 lg:divide-x divide-gray-200 hover:bg-gray-50 transition-colors">
-                  <div className="p-5 flex items-start gap-3">
-                    <NumBadge n={String(i + 1).padStart(2, "0")} />
-                    <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.08em] leading-snug">{b.group}</p>
-                  </div>
-                  <div className="p-5">
-                    <p className="text-[9px] font-black tracking-[0.2em] uppercase text-gray-400 mb-1.5">Approach</p>
-                    <p className="text-gray-600 text-[12px] leading-[1.75]">{b.approach}</p>
-                  </div>
-                  <div className="p-5">
-                    <p className="text-[9px] font-black tracking-[0.2em] uppercase text-gray-400 mb-2">Outcomes</p>
-                    <ul className="space-y-1.5">
-                      {b.outcomes.map((o) => (
-                        <li key={o} className="flex items-start gap-1.5">
-                          <span className="w-1 h-1 bg-[#09145c] flex-shrink-0 mt-1.5" />
-                          <p className="text-[11px] text-gray-600">{o}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── GOVERNANCE ── */}
-        {tab === "Governance" && (
-          <div className="grid lg:grid-cols-[1fr_300px] gap-10">
-            <div>
-              <SectionLabel>Organizational Structure</SectionLabel>
-              <p className="text-gray-500 text-[13px] mb-8 max-w-xl">A structured governance system ensuring strategic oversight, operational efficiency, and accountability at all levels.</p>
-              <div className="border border-gray-200 divide-y divide-gray-200">
-                {GOVERNANCE.map(([role, responsibility, desc], i) => (
-                  <div key={role} className="flex items-start gap-4 p-5 hover:bg-gray-50 transition-colors">
-                    <NumBadge n={String(i + 1).padStart(2, "0")} />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <p className="text-[#09145c] text-[13px] font-black uppercase tracking-[0.1em]">{role}</p>
-                        <span className="bg-[#09145c]/8 text-[#09145c] text-[9px] font-black tracking-[0.15em] uppercase px-2 py-0.5">{responsibility}</span>
-                      </div>
-                      <p className="text-gray-600 text-[13px] leading-[1.8]">{desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Sidebar>
-              <div className="border border-gray-200">
-                <div className="bg-[#09145c] px-5 py-3">
-                  <p className="text-white text-[10px] font-black tracking-[0.3em] uppercase">Donor Capability Statement</p>
-                </div>
-                <div className="p-5 space-y-3">
-                  {[
-                    "Demonstrated capacity to operate in hard-to-reach and high-risk environments.",
-                    "Strong community networks and trusted relationships with local actors.",
-                    "Data-driven and results-oriented approach ensuring accountability and impact.",
-                    "Reliable partner capable of delivering high-quality, scalable interventions.",
-                  ].map((cap) => (
-                    <div key={cap} className="flex items-start gap-2">
-                      <span className="w-1 h-1 bg-[#09145c] flex-shrink-0 mt-2" />
-                      <p className="text-gray-600 text-[12px] leading-[1.7]">{cap}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="border border-gray-200 bg-gray-50 p-5">
-                <p className="text-[#09145c] text-[9px] font-black tracking-[0.3em] uppercase mb-3">Commitments</p>
-                <div className="flex flex-wrap gap-2">
-                  {["Transparency", "Accountability", "Professionalism", "Inclusion", "Ethical Practice"].map((c) => (
-                    <span key={c} className="text-[11px] font-semibold text-[#09145c] bg-[#09145c]/8 px-2.5 py-1">{c}</span>
-                  ))}
-                </div>
-              </div>
-            </Sidebar>
-          </div>
-        )}
-
-        {/* ── VALUES ── */}
-        {tab === "Values" && (
-          <div>
-            <SectionLabel>Core Values</SectionLabel>
-            <p className="text-gray-500 text-[13px] max-w-2xl mb-10">
-              These are not aspirational statements — they are operational commitments governing every decision, partnership, and field intervention PAN undertakes.
+          <FadeIn delay={100}>
+            <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
+              Peace Anchor Network (PAN) is a nationally rooted NGO operating across Somalia with a
+              mandate to promote peace, protect civilians, and enhance humanitarian access—particularly
+              in hard-to-reach and underserved areas.
             </p>
+            <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
+              At the core of PAN's approach is the integration of dialogue-driven peacebuilding with
+              field-based interventions: facilitating safe movement, improving checkpoint systems, and
+              addressing structural barriers that hinder access to essential services.
+            </p>
+            <p className="text-gray-600 text-[15px] leading-relaxed">
+              PAN generates field evidence that informs programming for partners, while community
+              engagement ensures local ownership at every stage. Guided by neutrality, accountability,
+              and Do No Harm, PAN delivers sustainable, inclusive interventions contributing to
+              long-term peace in Somalia.
+            </p>
+          </FadeIn>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-200 border border-gray-200 mb-10">
-              {VALUES.map(([title, body], i) => (
-                <div key={title} className="bg-white p-7 group hover:bg-[#09145c] transition-all duration-200">
-                  <p className="text-gray-200 text-3xl font-black mb-4 group-hover:text-white/10 transition-colors" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <p className="text-[#09145c] text-[12px] font-black uppercase tracking-[0.12em] mb-3 group-hover:text-white transition-colors">{title}</p>
-                  <p className="text-gray-500 text-[12px] leading-[1.8] group-hover:text-white/65 transition-colors">{body}</p>
-                </div>
+          {/* Values pills */}
+          <FadeIn delay={200}>
+            <div className="flex flex-wrap gap-2 mt-7">
+              {values.map((v) => (
+                <span
+                  key={v.label}
+                  className="flex items-center gap-1.5 bg-[#f0faf5] border border-[#c3e8d4] text-[#1a7a4a] text-xs font-semibold px-3 py-1.5 rounded-full"
+                >
+                  <span>{v.icon}</span> {v.label}
+                </span>
               ))}
             </div>
-
-            <div className="bg-[#09145c] p-8">
-              <p className="text-white/40 text-[9px] font-black tracking-[0.35em] uppercase mb-4">Organizational Commitment</p>
-              <p className="text-white text-[17px] leading-[1.8] max-w-3xl" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>
-                "PAN is committed to delivering transparent, accountable, and professional programming that puts communities at the centre of every decision — grounded in ethical practice and the belief that sustainable peace can only be achieved through community ownership and inclusive participation."
-              </p>
-              <div className="mt-6 flex items-center gap-3">
-                <div className="w-8 h-px bg-white/30" />
-                <span className="text-white/40 text-[10px] font-black tracking-[0.2em] uppercase">Peace Anchor Network</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-      </div>
-
-      {/* FOOTER CTA */}
-      <div className="border-t border-gray-200 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div>
-              <p className="text-[#09145c] font-extrabold text-lg" style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}>Ready to engage with PAN?</p>
-              <p className="text-gray-500 text-[13px] mt-1">We welcome partnerships, donor relationships, and collaborative field initiatives.</p>
-            </div>
-            <Link href="/contact" className="inline-flex items-center gap-2 bg-[#09145c] text-white text-[11px] font-black uppercase tracking-[0.14em] px-6 py-3 hover:bg-[#0d1e85] transition-colors flex-shrink-0">
-              Contact Us
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+          </FadeIn>
         </div>
       </div>
 
+      {/* ── VISION & MISSION ── */}
+      <div className="bg-[#1a3d2b] relative overflow-hidden">
+        {/* Decorative circles */}
+        <div className="absolute -left-20 -top-20 w-72 h-72 rounded-full bg-[#00a650]/15 pointer-events-none" />
+        <div className="absolute -right-16 bottom-0 w-60 h-60 rounded-full bg-[#fff200]/8 pointer-events-none" />
+        <div className="absolute right-1/3 top-1/2 w-32 h-32 rounded-full bg-[#00a650]/10 pointer-events-none" />
+
+        <div className="relative max-w-6xl mx-auto px-5 lg:px-8 py-16 lg:py-24 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+
+          {/* Vision */}
+          <FadeIn>
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-8 lg:p-10 h-full hover:bg-white/8 transition-colors duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-[#fff200] flex items-center justify-center mb-6 shadow-md">
+                <svg className="w-6 h-6 text-[#1a3d2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-[#fff200] text-xs font-black uppercase tracking-widest">Our Vision</span>
+                <div className="flex-1 h-px bg-white/15" />
+              </div>
+              <h4
+                className="text-white text-xl lg:text-2xl font-bold leading-snug mb-4"
+                style={{ fontFamily: "'Georgia', serif" }}
+              >
+                A Peaceful, Secure, and Accessible Somalia
+              </h4>
+              <p className="text-white/70 text-sm leading-relaxed">
+                Where civilians are protected, communities and security actors trust one another,
+                and all people can move freely without fear.
+              </p>
+            </div>
+          </FadeIn>
+
+          {/* Mission */}
+          <FadeIn delay={120}>
+            <div className="bg-[#00a650]/20 border border-[#00a650]/30 rounded-3xl p-8 lg:p-10 h-full hover:bg-[#00a650]/25 transition-colors duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-[#00a650] flex items-center justify-center mb-6 shadow-md">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-[#00a650] text-xs font-black uppercase tracking-widest">Our Mission</span>
+                <div className="flex-1 h-px bg-white/15" />
+              </div>
+              <h4
+                className="text-white text-xl lg:text-2xl font-bold leading-snug mb-4"
+                style={{ fontFamily: "'Georgia', serif" }}
+              >
+                Sustainable Peace & Civilian Protection
+              </h4>
+              <p className="text-white/70 text-sm leading-relaxed">
+                To promote sustainable peace, strengthen civilian protection, and enhance safe
+                humanitarian access by delivering services in hard-to-reach areas and building
+                trust between communities and security actors.
+              </p>
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+
+      {/* ── IMPLEMENTATION APPROACH ── */}
+      <div className="max-w-6xl mx-auto px-5 lg:px-8 py-16 lg:py-24">
+
+        <FadeIn className="text-center mb-14">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="h-px w-12 bg-[#00a650]" />
+            <span className="text-[#00a650] text-xs font-black uppercase tracking-widest">How We Work</span>
+            <div className="h-px w-12 bg-[#00a650]" />
+          </div>
+          <h3
+            className="text-[#1a3d2b] text-2xl md:text-3xl lg:text-4xl font-bold"
+            style={{ fontFamily: "'Georgia', serif" }}
+          >
+            Our Implementation Approach
+          </h3>
+          <p className="text-gray-500 text-sm mt-3 max-w-lg mx-auto">
+            Four pillars that guide every program, every intervention, every community we serve.
+          </p>
+        </FadeIn>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {approaches.map((item, i) => (
+            <FadeIn key={item.title} delay={i * 80}>
+              <div className="group flex flex-col p-7 rounded-3xl border border-gray-100 hover:border-transparent hover:shadow-xl transition-all duration-300 h-full"
+                style={{ "--hover-bg": item.bg } as React.CSSProperties}
+                onMouseEnter={(e) => (e.currentTarget.style.background = item.bg)}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "")}
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
+                  style={{ background: item.bg, color: item.color }}
+                >
+                  {item.icon}
+                </div>
+                <h5
+                  className="text-[#1a3d2b] font-bold text-lg mb-3"
+                  style={{ fontFamily: "'Georgia', serif" }}
+                >
+                  {item.title}
+                </h5>
+                <p className="text-gray-500 text-sm leading-relaxed flex-1">{item.body}</p>
+                <div
+                  className="mt-5 h-1 w-10 rounded-full transition-all duration-300 group-hover:w-full"
+                  style={{ background: item.color }}
+                />
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

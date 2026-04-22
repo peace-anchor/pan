@@ -1,118 +1,206 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
-const SLIDES = ["/police.jpg", "/grad.jpg", "/march.jpg"];
+const slides = [
+  {
+    image: "/police.jpg",
+    alt: "Community dialogue in Somalia",
+    tag: "Peacebuilding",
+    headline: "Anchoring Peace in the Heart of Somalia",
+    sub: "Dialogue-driven programs that protect civilians and open humanitarian corridors across hard-to-reach communities.",
+  },
+  {
+    image: "/police.jpg",
+    alt: "Humanitarian workers in the field",
+    tag: "Humanitarian Access",
+    headline: "Reaching Those the World Cannot Reach",
+    sub: "Field-based interventions that improve checkpoint systems and dismantle barriers to essential services.",
+  },
+  {
+    image: "/police.jpg",
+    alt: "Women and youth empowerment",
+    tag: "Civilian Protection",
+    headline: "Every Community Deserves to Feel Safe",
+    sub: "Building trust between communities and security actors for a Somalia where all people move freely without fear.",
+  },
+];
 
 export default function Hero() {
-  const [mounted, setMounted] = useState(false);
   const [current, setCurrent] = useState(0);
+  const [animating, setAnimating] = useState(false);
+  const [textVisible, setTextVisible] = useState(true);
 
+  // Auto-advance slides
   useEffect(() => {
-    setMounted(true);
-    const id = setInterval(() => setCurrent((c) => (c + 1) % SLIDES.length), 5000);
-    return () => clearInterval(id);
-  }, []);
+    const timer = setInterval(() => goTo((current + 1) % slides.length), 6000);
+    return () => clearInterval(timer);
+  }, [current]);
+
+  const goTo = (index: number) => {
+    if (animating || index === current) return;
+    setAnimating(true);
+    setTextVisible(false);
+    setTimeout(() => {
+      setCurrent(index);
+      setTextVisible(true);
+      setAnimating(false);
+    }, 400);
+  };
+
+  const slide = slides[current];
 
   return (
-    <section className="w-full">
+    <section className="relative w-full overflow-hidden bg-[#1a3d2b]">
+      {/* ── MAIN SLIDE AREA ── */}
+      <div className="relative w-full h-[92vh] min-h-[600px] max-h-[900px]">
 
-      {/* TOP BANNER */}
-      <div className="bg-[#09145c] text-white text-center py-2.5 px-4">
-        <p className="text-[11px] tracking-[0.15em] uppercase font-semibold">
-          Peace Anchor Network operates nationwide across Somalia ·{" "}
-          <Link href="/contact" className="underline underline-offset-2 hover:text-white/80 transition-colors">
-            Partner with us
-          </Link>
-        </p>
-      </div>
-
-      {/* HERO */}
-      <div className="relative w-full min-h-[85vh] flex items-center overflow-hidden">
-
-        {/* Slides */}
-        {SLIDES.map((src, i) => (
+        {/* Background images — cross-fade */}
+        {slides.map((s, i) => (
           <div
-            key={src}
-            className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
-            style={{
-              backgroundImage: `url('${src}')`,
-              opacity: current === i ? 1 : 0,
-            }}
-          />
+            key={i}
+            className="absolute inset-0 transition-opacity duration-700"
+            style={{ opacity: i === current ? 1 : 0 }}
+          >
+            <Image
+              src={s.image}
+              alt={s.alt}
+              fill
+              priority={i === 0}
+              className="object-cover object-center"
+              sizes="100vw"
+            />
+          </div>
         ))}
 
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/60 backdrop-blur-[2px]" />
-
-        {/* Slide indicators */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-          {SLIDES.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              className={`h-[3px] transition-all duration-300 ${current === i ? "w-8 bg-white" : "w-3 bg-white/40"}`}
-            />
-          ))}
-        </div>
+        {/* Gradient overlay — warm dark green left-heavy */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0d2618]/90 via-[#1a3d2b]/70 to-[#1a3d2b]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d2618]/60 via-transparent to-transparent" />
 
         {/* Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 w-full">
-          <div
-            className={`transition-all duration-700 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="h-[2px] w-8 bg-white/40" />
-              <span className="text-white/70 text-[11px] font-bold tracking-[0.35em] uppercase">
-                Somalia · Non-Governmental Organization
+        <div className="relative h-full flex flex-col justify-center px-6 md:px-14 lg:px-24 xl:px-32 max-w-7xl mx-auto w-full">
+          <div className="max-w-2xl">
+            {/* Tag badge */}
+            <div
+              className="transition-all duration-500"
+              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(16px)" }}
+            >
+              <span className="inline-flex items-center gap-2 bg-[#00a650]/25 border border-[#00a650]/50 text-[#00a650] text-xs font-black tracking-widest uppercase px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00a650] animate-pulse" />
+                {slide.tag}
               </span>
             </div>
 
-            <h1
-              className="text-white font-extrabold leading-[1.05] mb-6"
-              style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontSize: "clamp(2.5rem, 5vw, 4rem)" }}
+            {/* Headline */}
+            <div
+              className="transition-all duration-500 delay-75"
+              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
             >
-              Peace Anchor Network
-            </h1>
+              <h1
+                className="text-white text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
+                {slide.headline}
+              </h1>
+            </div>
 
-            <div className="w-16 h-[3px] bg-white/40 mb-6" />
-
-            <p
-              className="text-white/80 text-[16px] leading-[1.9] mb-10 max-w-[520px]"
-              style={{ fontFamily: "'Source Serif 4', Georgia, serif" }}
+            {/* Sub */}
+            <div
+              className="transition-all duration-500 delay-150"
+              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
             >
-              Promoting sustainable peace, protecting civilians, and ensuring
-              humanitarian access—especially in hard-to-reach and underserved
-              communities across Somalia.
-            </p>
+              <p className="text-white/75 text-base md:text-lg leading-relaxed mb-9 max-w-xl font-light">
+                {slide.sub}
+              </p>
+            </div>
 
-            <div className="flex flex-wrap gap-4">
-              <Link href="/about" className="inline-flex items-center gap-2 bg-white text-[#09145c] text-[11px] font-black uppercase tracking-[0.14em] px-7 py-3 hover:bg-gray-200 transition-all duration-200">
-                About PAN
+            {/* CTAs */}
+            <div
+              className="flex flex-wrap gap-4 transition-all duration-500 delay-200"
+              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
+            >
+              <Link
+                href="/our-work"
+                className="inline-flex items-center gap-2 bg-[#00a650] hover:bg-[#008c44] text-white font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95"
+              >
+                Discover Our Work
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
               </Link>
-              <Link href="/contact" className="inline-flex items-center gap-2 border border-white/40 text-white text-[11px] font-black uppercase tracking-[0.14em] px-7 py-3 hover:bg-white/10 transition-all duration-200">
-                Contact Us
+              <Link
+                href="/donate"
+                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-sm px-7 py-3.5 rounded-full backdrop-blur-sm transition-all duration-200 active:scale-95"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                Support Our Mission
               </Link>
+            </div>
+          </div>
+
+          {/* Slide indicators */}
+          <div className="absolute bottom-10 left-6 md:left-14 lg:left-24 xl:left-32 flex items-center gap-3">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                className="group relative overflow-hidden rounded-full transition-all duration-300"
+                style={{ width: i === current ? 36 : 10, height: 10 }}
+              >
+                <div
+                  className="absolute inset-0 rounded-full"
+                  style={{ background: i === current ? "#00a650" : "rgba(255,255,255,0.35)" }}
+                />
+              </button>
+            ))}
+
+            {/* Slide counter */}
+            <span className="ml-2 text-white/50 text-xs font-mono">
+              {String(current + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Right: thumbnail strip */}
+          <div className="hidden lg:flex absolute right-8 xl:right-16 bottom-10 top-auto flex-col gap-3">
+            {slides.map((s, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                className={`relative w-16 h-12 rounded-xl overflow-hidden border-2 transition-all duration-300 ${
+                  i === current
+                    ? "border-[#00a650] scale-110 shadow-lg shadow-[#00a650]/30"
+                    : "border-white/20 opacity-60 hover:opacity-90"
+                }`}
+              >
+                <Image src={s.image} alt={s.alt} fill className="object-cover" sizes="70px" />
+              </button>
+            ))}
+          </div>
+
+          {/* Scroll cue */}
+          <div className="absolute bottom-10 right-8 xl:right-16 hidden lg:flex flex-col items-center gap-2 opacity-50">
+            <span className="text-white text-xs rotate-90 tracking-widest uppercase font-semibold" style={{ writingMode: "vertical-rl" }}>
+              Scroll
+            </span>
+            <div className="w-px h-10 bg-white/50 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1/2 bg-white animate-[slideDown_1.6s_ease-in-out_infinite]" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* MANDATE STRIP */}
-      <div className="bg-gradient-to-b from-gray-50 to-white border-t border-gray-200 py-6">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-1 h-10 bg-[#09145c]" />
-            <p className="text-[#09145c] text-[10px] font-black tracking-[0.3em] uppercase">Our Mandate</p>
-          </div>
-          <p className="text-gray-600 text-[13px] leading-relaxed sm:border-l sm:border-gray-300 sm:pl-5">
-            To promote sustainable peace, strengthen civilian protection, and enhance safe humanitarian access
-            by delivering services in hard-to-reach areas and building trust between communities and security
-            actors through inclusive, conflict-sensitive approaches.
-          </p>
-        </div>
-      </div>
+      <style jsx>{`
+        @keyframes slideDown {
+          0% { transform: translateY(-100%); }
+          100% { transform: translateY(200%); }
+        }
+      `}</style>
     </section>
   );
 }
