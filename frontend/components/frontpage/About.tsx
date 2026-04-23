@@ -187,7 +187,7 @@ export default function About() {
       </div>
 
       {/* ── VISION & MISSION ── */}
-      <div className="bg-[#1a3d2b] relative overflow-hidden">
+      <div className="bg-[#1a3d2b] relative overflow-hidden" >
         {/* Decorative circles */}
         <div className="absolute -left-20 -top-20 w-72 h-72 rounded-full bg-[#00a650]/15 pointer-events-none" />
         <div className="absolute -right-16 bottom-0 w-60 h-60 rounded-full bg-[#fff200]/8 pointer-events-none" />

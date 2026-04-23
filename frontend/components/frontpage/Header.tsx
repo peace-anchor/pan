@@ -10,9 +10,9 @@ const navLinks = [
     label: "About Us",
     href: "/about",
     children: [
-      { label: "Our Story", href: "/about/story" },
+      { label: "Our Story", href: "/#about" },
       { label: "Core Values", href: "/values" },
-      { label: "Team", href: "/about/team" },
+      { label: "Team", href: "/team" },
     ],
   },
   {
@@ -25,7 +25,7 @@ const navLinks = [
       { label: "Conflict Resolution", href: "/ourwork/conflict" },
     ],
   },
-  { label: "Where We Work", href: "/where-we-work" },
+  { label: "Where We Work", href: "/#where-we-work" },
   { label: "Projects", href: "/projects" },
   {
     label: "Resources",
