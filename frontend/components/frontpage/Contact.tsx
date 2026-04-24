@@ -42,8 +42,8 @@ const contactDetails = [
       </svg>
     ),
     label: "Call Us",
-    value: "+254 703 469 944",
-    href: "tel:+254703469944",
+    value: "+252 616 620 768",
+    href: "tel:+252616620768",
     description: "Mon–Fri, 8 AM – 5 PM EAT",
   },
   {
