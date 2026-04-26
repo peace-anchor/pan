@@ -269,7 +269,7 @@ function validate(body: unknown): ContactPayload {
   };
 }
 
-// ─── Rate limiting ────────────────────────────
+// ─── Rate limiting 
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 function checkRate(ip: string): void {
   const now = Date.now(), WINDOW = 60_000, LIMIT = 3;
@@ -326,7 +326,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
 export async function GET() {
   return NextResponse.json({ error: "Method not allowed." }, { status: 405 });
 }
