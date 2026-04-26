@@ -142,8 +142,8 @@ export default function Header() {
     <>
       {/* ── TOP UTILITY BAR ── */}
       <div className="hidden lg:flex w-full bg-[#00a650] text-white text-sm justify-between items-center px-8 xl:px-16 py-2">
-        <span className="tracking-wide font-light opacity-90">
-          Building lasting peace across Somalia, one community at a time.
+        <span className="tracking-wide font-bold opacity-100">
+          Anchoring Peace. Ending Hunger.
         </span>
         <div className="flex items-center gap-6">
           <a href="mailto:info@peaceanchor.org" className="flex items-center gap-1.5 hover:opacity-75 transition-opacity">
