@@ -26,6 +26,13 @@ const slides = [
     headline: "Every Community Deserves to Feel Safe",
     sub: "Building trust between communities and security actors for a Somalia where all people move freely without fear.",
   },
+  {
+    image: "/hunger.jpg",
+    alt: "Community members receiving food support",
+    tag: "Ending Hunger",
+    headline: "Together, We Can End Hunger",
+    sub: "Providing vulnerable communities with sustainable food support, improved nutrition, and the resources needed to build a hunger-free future.",
+  },
 ];
 
 export default function Hero() {
@@ -33,7 +40,6 @@ export default function Hero() {
   const [animating, setAnimating] = useState(false);
   const [textVisible, setTextVisible] = useState(true);
 
-  // Auto-advance slides
   useEffect(() => {
     const timer = setInterval(() => goTo((current + 1) % slides.length), 6000);
     return () => clearInterval(timer);
@@ -54,10 +60,9 @@ export default function Hero() {
 
   return (
     <section className="relative w-full overflow-hidden bg-[#1a3d2b]">
-      {/* ── MAIN SLIDE AREA ── */}
       <div className="relative w-full h-[92vh] min-h-[600px] max-h-[900px]">
 
-        {/* Background images — cross-fade */}
+        {/* ── Background images ── */}
         {slides.map((s, i) => (
           <div
             key={i}
@@ -75,17 +80,21 @@ export default function Hero() {
           </div>
         ))}
 
-        {/* Gradient overlay — warm dark green left-heavy */}
+        {/* ── Overlays ── */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0d2618]/90 via-[#1a3d2b]/70 to-[#1a3d2b]/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0d2618]/60 via-transparent to-transparent" />
 
-        {/* Content */}
+        {/* ── Content ── */}
         <div className="relative h-full flex flex-col justify-center px-6 md:px-14 lg:px-24 xl:px-32 max-w-7xl mx-auto w-full">
           <div className="max-w-2xl">
-            {/* Tag badge */}
+
+            {/* Tag */}
             <div
               className="transition-all duration-500"
-              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(16px)" }}
+              style={{
+                opacity: textVisible ? 1 : 0,
+                transform: textVisible ? "translateY(0)" : "translateY(16px)",
+              }}
             >
               <span className="inline-flex items-center gap-2 bg-[#00a650]/25 border border-[#00a650]/50 text-[#00a650] text-xs font-black tracking-widest uppercase px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00a650] animate-pulse" />
@@ -96,7 +105,10 @@ export default function Hero() {
             {/* Headline */}
             <div
               className="transition-all duration-500 delay-75"
-              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
+              style={{
+                opacity: textVisible ? 1 : 0,
+                transform: textVisible ? "translateY(0)" : "translateY(20px)",
+              }}
             >
               <h1
                 className="text-white text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6"
@@ -106,20 +118,26 @@ export default function Hero() {
               </h1>
             </div>
 
-            {/* Sub */}
+            {/* Subtext */}
             <div
               className="transition-all duration-500 delay-150"
-              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
+              style={{
+                opacity: textVisible ? 1 : 0,
+                transform: textVisible ? "translateY(0)" : "translateY(20px)",
+              }}
             >
               <p className="text-white/75 text-base md:text-lg leading-relaxed mb-9 max-w-xl font-light">
                 {slide.sub}
               </p>
             </div>
 
-            {/* CTAs */}
+            {/* CTA */}
             <div
               className="flex flex-wrap gap-4 transition-all duration-500 delay-200"
-              style={{ opacity: textVisible ? 1 : 0, transform: textVisible ? "translateY(0)" : "translateY(20px)" }}
+              style={{
+                opacity: textVisible ? 1 : 0,
+                transform: textVisible ? "translateY(0)" : "translateY(20px)",
+              }}
             >
               <Link
                 href="/donate"
@@ -134,31 +152,31 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Slide indicators */}
+          {/* ── Slide dot indicators ── */}
           <div className="absolute bottom-10 left-6 md:left-14 lg:left-24 xl:left-32 flex items-center gap-3">
             {slides.map((_, i) => (
               <button
                 key={i}
                 onClick={() => goTo(i)}
                 aria-label={`Go to slide ${i + 1}`}
-                className="group relative overflow-hidden rounded-full transition-all duration-300"
+                className="relative overflow-hidden rounded-full transition-all duration-300 flex-shrink-0"
                 style={{ width: i === current ? 36 : 10, height: 10 }}
               >
                 <div
                   className="absolute inset-0 rounded-full"
-                  style={{ background: i === current ? "#00a650" : "rgba(255,255,255,0.35)" }}
+                  style={{
+                    background: i === current ? "#00a650" : "rgba(255,255,255,0.35)",
+                  }}
                 />
               </button>
             ))}
-
-            {/* Slide counter */}
-            <span className="ml-2 text-white/50 text-xs font-mono">
+            <span className="ml-2 text-white/50 text-xs font-mono tabular-nums">
               {String(current + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
             </span>
           </div>
 
-          {/* Right: thumbnail strip */}
-          <div className="hidden lg:flex absolute right-8 xl:right-16 bottom-10 top-auto flex-col gap-3">
+          {/* ── Thumbnail strip (desktop) ── */}
+          <div className="hidden lg:flex absolute right-8 xl:right-16 bottom-10 flex-col gap-3">
             {slides.map((s, i) => (
               <button
                 key={i}
@@ -174,24 +192,19 @@ export default function Hero() {
             ))}
           </div>
 
-          {/* Scroll cue */}
-          <div className="absolute bottom-10 right-8 xl:right-16 hidden lg:flex flex-col items-center gap-2 opacity-50">
-            <span className="text-white text-xs rotate-90 tracking-widest uppercase font-semibold" style={{ writingMode: "vertical-rl" }}>
-              Scroll
-            </span>
-            <div className="w-px h-10 bg-white/50 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1/2 bg-white animate-[slideDown_1.6s_ease-in-out_infinite]" />
-            </div>
+          {/* ── Scroll cue — animated chevron only, no text ── */}
+          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 lg:hidden flex flex-col items-center gap-1 opacity-50">
+            <svg
+              className="w-5 h-5 text-white animate-bounce"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes slideDown {
-          0% { transform: translateY(-100%); }
-          100% { transform: translateY(200%); }
-        }
-      `}</style>
     </section>
   );
 }
