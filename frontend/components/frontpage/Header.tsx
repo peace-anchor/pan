@@ -170,7 +170,7 @@ export default function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 flex-shrink-0">
             <div className="relative w-12 h-12 lg:w-14 lg:h-14">
-              <Image src="/pan.svg" alt="Peace Anchor Network Logo" fill className="object-contain" priority />
+              <Image src="/logo.svg" alt="Peace Anchor Network Logo" fill className="object-contain" priority />
             </div>
             <div className="flex flex-col leading-tight">
               <span className="font-bold text-[#1a3d2b] text-base lg:text-lg tracking-tight"
