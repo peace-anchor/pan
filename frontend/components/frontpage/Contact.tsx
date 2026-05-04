@@ -30,7 +30,7 @@ const contactDetails = [
       </>
     ),
     href: "tel:+252616620768",
-    description: "Mon–Fri, 8 AM – 5 PM EAT",
+    description: "Saturday–Thursday, 8 AM – 5 PM EAT",
   },
   {
     icon: (
