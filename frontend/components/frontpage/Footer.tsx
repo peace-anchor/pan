@@ -83,9 +83,6 @@ export default function Footer() {
           <div className="lg:col-span-2 flex flex-col gap-5">
             {/* Logo + name */}
             <Link href="/" className="flex items-center gap-3 w-fit">
-              <div className="relative w-12 h-12 bg-white rounded-xl p-1.5 flex-shrink-0">
-                <Image src="/pan.svg" alt="Peace Anchor Network Logo" fill className="object-contain p-1" />
-              </div>
               <div className="flex flex-col leading-tight">
                 <span
                   className="font-bold text-white text-base tracking-tight"
@@ -172,36 +169,6 @@ export default function Footer() {
               </ul>
             </div>
           ))}
-        </div>
-
-        {/* Newsletter */}
-        <div className="mt-12 p-6 md:p-8 rounded-2xl bg-white/5 border border-white/10 flex flex-col md:flex-row items-start md:items-center gap-6">
-          <div className="flex-1 min-w-0">
-            <h6 className="text-white font-bold text-base mb-1" style={{ fontFamily: "'Georgia', serif" }}>
-              Stay Connected
-            </h6>
-            <p className="text-white/50 text-sm">
-              Get field updates, impact reports, and news from Peace Anchor Network.
-            </p>
-          </div>
-          <form
-            className="flex w-full md:w-auto gap-2"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <input
-              type="email"
-              placeholder="your@email.com"
-              required
-              className="flex-1 md:w-60 px-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-white/35 text-sm
-                focus:outline-none focus:border-[#00a650] focus:bg-white/15 transition-all"
-            />
-            <button
-              type="submit"
-              className="flex-shrink-0 bg-[#00a650] hover:bg-[#008c44] text-white font-bold text-sm px-5 py-2.5 rounded-full transition-colors"
-            >
-              Subscribe
-            </button>
-          </form>
         </div>
       </div>
 

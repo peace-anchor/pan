@@ -10,7 +10,7 @@ const navLinks = [
     label: "About Us",
     href: "/about",
     children: [
-      { label: "Our Story", href: "/#about" },
+      { label: "Why Us", href: "/why-us" },
       { label: "Core Values", href: "/values" },
       { label: "Team", href: "/team" },
     ],
@@ -169,9 +169,9 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-            <div className="relative w-12 h-12 lg:w-14 lg:h-14 rounded-[10px] bg-[#12126e] shadow-[0_2px_8px_rgba(18,18,110,0.25)] overflow-hidden p-0.5 flex-shrink-0">
+            {/* <div className="relative w-12 h-12 lg:w-14 lg:h-14 rounded-[10px] bg-[#12126e] shadow-[0_2px_8px_rgba(18,18,110,0.25)] overflow-hidden p-0.5 flex-shrink-0">
               <Image src="/logo.svg" alt="Peace Anchor Network Logo" fill className="object-contain" priority />
-            </div>
+            </div> */}
             <div className="flex flex-col leading-tight">
               <span className="font-bold text-[#1a3d2b] text-base lg:text-lg tracking-tight"
                 style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
